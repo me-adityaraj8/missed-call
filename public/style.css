@@ -1,0 +1,104 @@
+:root {
+  --yellow: #FFC91F;
+  --ink: #1B1464;
+  --red: #C81E35;
+  --pale: #FFF7E0;
+  --sign: "Yatra One", "Kohinoor Devanagari", serif;
+  --ui: "Mukta", "Kohinoor Devanagari", "Noto Sans", system-ui, sans-serif;
+  --book: "Tiro Devanagari Hindi", "Kohinoor Devanagari", Georgia, serif;
+}
+[data-book="dracula"] { --ground: #4A1030; --page: #FBEFF2; --page-ink: #2B0A22; }
+[data-book="poos-ki-raat"] { --ground: #0B2740; --page: #EAF2F8; --page-ink: #0B2740; }
+
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { font: 400 1.125rem/1.5 var(--ui); color: var(--ink); background: var(--yellow); }
+[hidden] { display: none !important; }
+.defs { position: absolute; width: 0; height: 0; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* Shelf: a painted bookstall sign over two paperbacks */
+.shelf { min-height: 100svh; display: flex; flex-direction: column; max-width: 60rem; margin: 0 auto; }
+.sign { padding: clamp(1.25rem, 5vw, 3rem) 1.25rem 1rem; }
+.sign h1 { font: 400 clamp(3.25rem, 15vw, 7.5rem)/0.95 var(--sign); color: var(--red); text-shadow: 0.035em 0.035em 0 var(--ink); }
+.sign p { font-size: clamp(1.125rem, 3.4vw, 1.5rem); line-height: 1.3; font-weight: 600; margin-top: 0.75rem; max-width: 24em; }
+
+.covers { list-style: none; padding: 0.5rem 1.25rem 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 4vw, 3rem); }
+.covers li { display: grid; grid-template-rows: auto 1fr auto; gap: 0.75rem; max-width: 22rem; }
+.cover { position: relative; aspect-ratio: 5 / 7; overflow: hidden; border-radius: 3px 8px 8px 3px; background: var(--ground); box-shadow: inset 7px 0 0 rgb(0 0 0 / 0.28), 6px 6px 0 var(--ink); }
+.cover svg { position: absolute; inset: 0 0 auto; width: 100%; height: 82%; }
+.cover .label { position: absolute; inset: auto 0 0 7px; padding: 0.5rem 0.75rem 0.6rem; background: var(--ground); color: var(--pale); }
+.cover .label b { display: block; font: 400 clamp(1.35rem, 5.6vw, 2.25rem)/1.15 var(--sign); }
+.cover .label span { font-size: 0.95rem; line-height: 1.2; }
+.cover.ringing { animation: rattle 0.12s linear infinite; }
+.about { font-size: 1rem; line-height: 1.35; }
+.about b { display: block; font-weight: 700; font-variant-numeric: tabular-nums; }
+.covers button, .big, .buttons button {
+  min-height: 3rem; padding: 0.55rem 1rem; border: 0; border-radius: 999px; font-weight: 700; line-height: 1.2;
+}
+.covers button { background: var(--ink); color: #fff; width: 100%; }
+.covers button:hover { background: #2c2390; }
+.covers button:disabled { background: var(--red); opacity: 1; cursor: default; }
+
+.ledge { margin-top: auto; padding: 1rem 1.25rem max(1.25rem, env(safe-area-inset-bottom)); border-top: 10px solid var(--red); display: grid; gap: 0.75rem; }
+.ledge p { font-size: 0.95rem; line-height: 1.4; max-width: 40em; }
+.lang { font-weight: 700; }
+.lang select { margin-left: 0.35rem; padding: 0.4rem 0.6rem; min-height: 2.75rem; font-weight: 700; background: #fff; border: 2px solid var(--ink); border-radius: 6px; }
+
+/* Phone: the cover comes alive and fills the screen */
+.phone { min-height: 100svh; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--ground); color: #fff; }
+.phone :focus-visible { outline-color: var(--yellow); }
+.scene { position: relative; min-height: 38svh; overflow: hidden; }
+.scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.panel { padding: 1.25rem 1.25rem max(1.25rem, env(safe-area-inset-bottom)); display: grid; gap: 0.25rem; align-content: center; justify-items: start; }
+.status { font-weight: 600; color: var(--yellow); }
+.caller { font: 400 clamp(2.4rem, 11vw, 4.5rem)/1.05 var(--sign); }
+.place { font-size: 1.125rem; }
+.caption { font-size: clamp(1.25rem, 5vw, 1.75rem); line-height: 1.4; font-weight: 600; max-width: 26em; margin-top: 0.75rem; }
+.caption:empty { display: none; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; width: 100%; max-width: 30rem; margin-top: 1.25rem; }
+.buttons button { flex: 1 1 8rem; min-height: 3.5rem; font-size: 1.2rem; background: transparent; box-shadow: inset 0 0 0 2px #fff; color: #fff; }
+.buttons .yes { background: var(--yellow); color: var(--ink); box-shadow: none; }
+.buttons .no { background: var(--red); box-shadow: none; }
+.fine { font-size: 0.95rem; margin-top: 0.75rem; color: rgb(255 255 255 / 0.8); }
+
+.phone[data-state="ringing"] .scene svg { animation: rattle 0.12s linear infinite; }
+.phone[data-state="ringing"], .cover.ringing { --shiver: 0.09s; }
+.phone[data-state="thanks"] { --sad: 0; --glad: 1; --talk: 0.5s; }
+.phone[data-state="speaking"] { --talk: 0.5s; }
+/* The scenes are drawn through <use>, so only inherited variables reach inside them. */
+.stars { animation: rattle var(--shiver, 0s) linear infinite; }
+.sad { opacity: var(--sad, 1); }
+.glad { opacity: var(--glad, 0); }
+.lit { animation: glow var(--talk, 3.5s) ease-in-out infinite alternate; }
+@keyframes rattle { 0%, 100% { transform: translate(0, 0) rotate(0); } 25% { transform: translate(2px, -1px) rotate(0.4deg); } 75% { transform: translate(-2px, 1px) rotate(-0.4deg); } }
+@keyframes glow { from { opacity: 1; } to { opacity: 0.78; } }
+
+/* Pages: quiet, for reading */
+.pages { min-height: 100svh; background: var(--page); color: var(--page-ink); padding: 1rem 1.25rem max(3rem, env(safe-area-inset-bottom)); }
+.pages > * { max-width: 36rem; margin-inline: auto; }
+.pages-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.25rem 1rem; padding-bottom: 1.5rem; }
+.link { background: none; border: 0; padding: 0.6rem 0; min-height: 2.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
+.text { font: 400 1.25rem/1.7 var(--book); }
+.text p + p { margin-top: 1.1em; }
+.text .mark { text-align: center; }
+#before { opacity: 0.72; }
+.bookmark { margin-block: 1.75rem; border-top: 3px solid var(--red); }
+.bookmark span { display: inline-block; background: var(--red); color: #fff; font-weight: 700; padding: 0.3rem 0.9rem 0.35rem; border-radius: 0 0 6px 6px; }
+.big { display: block; width: 100%; margin-top: 2.5rem; min-height: 3.75rem; font-size: 1.25rem; background: var(--ink); color: #fff; }
+
+@media (min-width: 50rem) {
+  .phone { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .panel { padding: 3rem clamp(2rem, 5vw, 5rem); }
+  .shelf { max-width: 78rem; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: 1fr auto; column-gap: clamp(1rem, 4vw, 4rem); padding: 0 2rem; }
+  .sign { align-self: center; padding: 2rem 0; }
+  .sign h1 { font-size: clamp(4.5rem, 9.5vw, 8.5rem); }
+  .covers { grid-column: 2; grid-row: 1 / span 2; align-self: center; padding: 2rem 0; }
+  .covers li { max-width: 18rem; }
+  .ledge { margin: 0 0 2rem; padding: 1rem 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; }
+}

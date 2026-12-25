@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Missed Call</title>
+<meta name="description" content="Stop reading a book, and a character from the scene you left will phone you.">
+<meta name="theme-color" content="#FFC91F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23D7263D'/%3E%3Cpath d='M7 13q9-8 18 0l-3 5-5-2v-2h-2v2l-5 2z' fill='%23FFC91F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Tiro+Devanagari+Hindi&family=Yatra+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="doors" x="35" y="-90" width="110" height="170" patternUnits="userSpaceOnUse">
+      <rect width="110" height="170" fill="#4A1030"/>
+      <path d="M15 170V60a40 40 0 0 1 80 0v110z" fill="#8A1F3F"/>
+      <path d="M35 170V27M55 170V20M75 170V27" stroke="#6B1531" stroke-width="2"/>
+      <path d="M15 82h80M15 138h80" stroke="#2B0A22" stroke-width="8"/>
+      <path d="M52 108h43" stroke="#2B0A22" stroke-width="9"/>
+      <path d="M68 112v-5a6 6 0 0 1 12 0v5" fill="none" stroke="#FFC91F" stroke-width="3"/>
+      <rect x="64" y="111" width="20" height="15" rx="2" fill="#FFC91F"/>
+      <path d="M74 116v5" stroke="#4A1030" stroke-width="3"/>
+    </pattern>
+  </defs>
+
+  <symbol id="scene-dracula" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice">
+    <rect width="400" height="700" fill="url(#doors)"/>
+    <path d="M122 424V268a78 78 0 0 1 156 0v156z" fill="#4A1030"/>
+    <path d="M132 424V268a68 68 0 0 1 136 0v156z" fill="#D7263D"/>
+    <path d="M132 372h136M132 402h136" stroke="#2B0A22" stroke-width="9"/>
+    <g class="lit">
+      <path d="M156 352v-84a44 44 0 0 1 88 0v84z" fill="#FFC91F"/>
+    </g>
+    <path d="M160 352c2-26 18-34 40-34s38 8 40 34z" fill="#1B1464"/>
+    <path d="M192 322l8 12 8-12z" fill="#fff"/>
+    <path d="M200 334l-4 14h8z" fill="#D7263D"/>
+    <ellipse cx="200" cy="293" rx="20" ry="25" fill="#F7D9C4"/>
+    <path d="M179 290c-2-24 12-32 24-31 14 1 20 12 18 30-4-10-10-15-18-15-10 0-18 4-24 16z" fill="#2B0A22"/>
+    <g class="eyes"><ellipse cx="192" cy="292" rx="5" ry="6" fill="#fff"/><ellipse cx="208" cy="292" rx="5" ry="6" fill="#fff"/><circle cx="194" cy="293" r="2.4" fill="#2B0A22"/><circle cx="210" cy="293" r="2.4" fill="#2B0A22"/></g>
+    <g class="sad"><path d="M194 309q6-5 12 0M185 283l8-3M207 280l8 3" stroke="#2B0A22" stroke-width="2.5" fill="none" stroke-linecap="round"/></g><g class="glad"><path d="M191 304q9 11 18 0z" fill="#2B0A22"/><path d="M185 281q4-4 8-2M207 279q4-2 8 2" stroke="#2B0A22" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+    <path d="M221 274c13 9 13 33 0 42" stroke="#1B1464" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M220 274l-3 5M220 316l-5-5" stroke="#1B1464" stroke-width="13" stroke-linecap="round"/>
+    <path d="M224 320c10 12-6 20 4 32s16 8 12 24 10 16 4 34" stroke="#FFC91F" stroke-width="3" fill="none"/>
+    <path d="M150 352h100" stroke="#2B0A22" stroke-width="8"/>
+    <path d="M170 350v-104M230 350v-104" stroke="#2B0A22" stroke-width="6"/>
+  </symbol>
+
+  <symbol id="scene-poos-ki-raat" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice">
+    <rect width="400" height="700" fill="#123A5E"/>
+    <g class="stars" stroke="#DCEBF5" stroke-width="3" stroke-linecap="round">
+      <path d="M48 70v12M42 76h12"/><path d="M128 132v10M123 137h10"/><path d="M214 60v14M207 67h14"/><path d="M318 104v12M312 110h12"/>
+      <path d="M366 190v10M361 195h10"/><path d="M34 206v10M29 211h10"/><path d="M276 184v8M272 188h8"/><path d="M92 40v8M88 44h8"/>
+      <path d="M166 200v8M162 204h8"/><path d="M350 44v8M346 48h8"/><path d="M262 28v8M258 32h8"/>
+    </g>
+    <path d="M0 452q200-34 400 0v248H0z" fill="#0B2740"/>
+    <g stroke="#2F6A8F" stroke-width="4" fill="none" stroke-linecap="round">
+      <path d="M10 470q6-16 2-28M30 474q-6-18 0-30M372 472q6-18 0-30M392 470q-6-16-2-28M350 470q4-12 0-24"/>
+      <path d="M14 560q8-20 2-36M44 566q-8-20 0-38M78 560q8-20 2-36M322 562q8-20 2-36M356 566q-8-20 0-38M388 560q8-20 2-36"/>
+      <path d="M30 650q10-24 2-44M72 656q-10-24 0-46M116 650q10-24 2-44M160 656q-10-24 0-46M204 650q10-24 2-44M248 656q-10-24 0-46M292 650q10-24 2-44M336 656q-10-24 0-46M380 650q10-24 2-44"/>
+    </g>
+    <path d="M86 468V268M314 468V268" stroke="#8C5A1E" stroke-width="8" stroke-linecap="round"/>
+    <path d="M44 296l156-84 156 84-20 14-22-10-20 14-24-10-22 14-26-10-22 12-24-12-24 12-22-14-24 10-22-14-20 12z" fill="#E0A526"/>
+    <path d="M200 212l-96 82M200 212l-48 90M200 212v92M200 212l48 90M200 212l96 82" stroke="#8C5A1E" stroke-width="3"/>
+    <path d="M100 408h200M112 408v58M288 408v58" stroke="#8C5A1E" stroke-width="9" stroke-linecap="round"/>
+    <path d="M104 404c-2-40 34-56 74-50 44-14 98 2 116 50z" fill="#EAF2F8"/>
+    <path d="M150 404c4-20 16-32 32-38M206 404c0-20 8-34 22-42M250 404c0-12 4-22 12-28" stroke="#A9C6DA" stroke-width="3" fill="none"/>
+    <circle cx="140" cy="352" r="25" fill="#9C5A33"/>
+    <path d="M112 356c-6-36 22-50 44-40 14 6 16 22 10 32-10-12-26-14-34-6-6 6-10 12-20 14z" fill="#D7263D"/>
+    <g class="eyes"><ellipse cx="138" cy="352" rx="4.5" ry="5.5" fill="#fff"/><ellipse cx="153" cy="352" rx="4.5" ry="5.5" fill="#fff"/><circle cx="139.500" cy="353" r="2.200" fill="#1B1464"/><circle cx="154.500" cy="353" r="2.200" fill="#1B1464"/></g>
+    <g class="sad"><path d="M137 366l4-3 4 3 4-3 4 3" stroke="#2B0A22" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M131 345l10-3M149 342l9 3" stroke="#2B0A22" stroke-width="2.5" stroke-linecap="round"/></g><g class="glad"><path d="M136 361q9 12 18 1z" fill="#fff" stroke="#2B0A22" stroke-width="2" stroke-linejoin="round"/><path d="M132 343q4-4 9-1M149 341q5-2 9 2" stroke="#2B0A22" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+    <path d="M116 340c-9 8-9 28 0 36" stroke="#FFC91F" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M116 378c-10 12 6 18-4 30s-14 8-12 26" stroke="#FFC91F" stroke-width="3" fill="none"/>
+    <path d="M158 466c-6-30 20-42 48-38 26 4 34 20 30 38z" fill="#F2C9A0"/>
+    <path d="M160 440c-12-4-22 4-20 16 2 10 14 14 24 10z" fill="#F2C9A0"/><path d="M156 438l4-14 10 12z" fill="#C98A5B"/><circle cx="150" cy="450" r="2.500" fill="#1B1464"/><circle cx="140" cy="456" r="3" fill="#1B1464"/>
+    <path d="M234 462c14 4 20-6 16-16" stroke="#F2C9A0" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <g class="lit"><circle cx="262" cy="458" r="7" fill="#FFC91F"/><circle cx="262" cy="458" r="3.500" fill="#D7263D"/></g>
+  </symbol>
+</svg>
+
+<main class="view shelf" id="shelf" hidden>
+  <header class="sign">
+    <h1>Missed Call</h1>
+    <p>Stop reading, and someone from the book will phone you. In a hurry? Skip nine days.</p>
+  </header>
+  <ul class="covers" id="covers"></ul>
+  <footer class="ledge">
+    <label class="lang">They speak <select id="lang"></select></label>
+    <p>The voices are AI-generated. What you say is sent to Sarvam. We don't keep recordings.</p>
+  </footer>
+</main>
+
+<section class="view phone" id="phone" hidden>
+  <div class="scene"><svg aria-hidden="true"><use id="scene-use"></use></svg></div>
+  <div class="panel">
+    <p class="status" id="status" role="status"></p>
+    <h2 class="caller" id="caller"></h2>
+    <p class="place" id="place"></p>
+    <p class="caption" id="caption" aria-live="polite"></p>
+    <div class="buttons" id="buttons"></div>
+    <p class="fine">AI-generated voice</p>
+  </div>
+</section>
+
+<article class="view pages" id="pages" hidden>
+  <header class="pages-head">
+    <button class="link" id="to-shelf" type="button">Back to the shelf</button>
+    <p id="pages-title"></p>
+  </header>
+  <div class="text" id="before"></div>
+  <p class="bookmark"><span>You stopped here</span></p>
+  <div class="text" id="after"></div>
+  <button class="big" id="finished" type="button">I've read these pages</button>
+</article>
+
+<noscript>This page needs JavaScript to phone you.</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
