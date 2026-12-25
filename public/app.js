@@ -92,6 +92,9 @@ function showPhone(book, state, { status, caption = "", heard = "", mode, typing
   const isNew = phone.hidden;
   phone.dataset.book = book.id;
   phone.dataset.state = state;
+  // once someone types, the picture stays small so the box and its buttons fit above the fold
+  if (typing) phone.classList.add("writing");
+  else if (state === "ringing" || state === "listening") phone.classList.remove("writing");
   phone.style.setProperty("--level", 0);
   $("scene-use").setAttribute("href", `#scene-${book.id}`);
   $("status").textContent = status;

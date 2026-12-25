@@ -103,6 +103,11 @@ button { cursor: pointer; touch-action: manipulation; }
 .bookmark span { display: inline-block; background: var(--red); color: #fff; font-weight: 700; padding: 0.3rem 0.9rem 0.35rem; border-radius: 0 0 6px 6px; }
 .big { display: block; width: 100%; margin-top: 2.5rem; min-height: 3.75rem; font-size: 1.25rem; background: var(--ink); color: #fff; }
 
+@media (max-width: 49.99rem) {
+  .phone.writing:not([data-state="ringing"]) { grid-template-rows: 24svh auto; }
+  .phone.writing .scene { min-height: 0; }
+  .phone.writing .scene svg { height: 42svh; top: -4svh; }
+}
 @media (min-width: 50rem) {
   .phone, .phone:not([data-state="ringing"]) { grid-template-rows: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .phone:not([data-state="ringing"]) .panel { align-content: center; }
