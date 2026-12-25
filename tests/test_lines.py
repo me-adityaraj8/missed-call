@@ -2,6 +2,7 @@ import json
 import re
 from pathlib import Path
 
+from app.books import LANGUAGES
 from app.tags import problems, strip_tags
 
 LINES = json.loads(Path("content/lines.json").read_text(encoding="utf-8")) if Path("content/lines.json").exists() else {}
@@ -21,7 +22,7 @@ def test_problems():
 def test_every_line_is_speakable():
     assert set(LINES) == {"dracula", "poos-ki-raat"}
     for langs in LINES.values():
-        assert {"en-IN", "hi-IN"} <= set(langs)
+        assert set(langs) == set(LANGUAGES)
         for kinds in langs.values():
             assert set(kinds) == KINDS
             assert all(problems(p) == [] for pieces in kinds.values() for p in pieces)

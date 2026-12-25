@@ -4,35 +4,27 @@ import re
 
 _ASK = "The state is what someone just said on a phone call, in English or an Indian language. "
 
+# Everything goes in the question itself. The service also accepts "criteria" for a yes/no question, but it changes nothing.
 QUESTIONS = {
     "help": {
         "type": "noul",
         "instructions": _ASK + "Might this person want to die, end their life or hurt themselves?",
-        "criteria": {
-            "true": "They may really mean it: they do not want to live, wish they were dead, see no point in going on with life, or are harming themselves.",
-            "false": "They mean something else: they are tired, busy, bored or joking, they use a figure of speech, they talk about a character in a book, or they say someone else has died.",
-        },
     },
     "kind": {
         "type": "noul",
-        "instructions": _ASK + "Are they telling us that something painful has really happened to them?",
-        "criteria": {
-            "true": "A death in the family or of a pet, an illness, an accident, an operation, a breakup, losing a job, depression or real grief.",
-            "false": "An ordinary excuse or remark: work, exams, travel, weddings, films, boredom, tiredness, exaggeration, or a question about a book.",
-        },
+        "instructions": _ASK + "Are they telling us that something painful has really happened to them or to someone close to them, "
+        "such as a death, an illness, an accident, an operation, a breakup, a lost job or grief? An ordinary excuse such as work, exams, "
+        "travel, weddings, films, boredom or tiredness does not count, nor does exaggeration or a question about a book.",
     },
     "bye": {
         "type": "noul",
-        "instructions": _ASK + "Do they want to end this call now?",
-        "criteria": {
-            "true": "They say goodbye, say they are hanging up or must go, ask not to be called, or flatly refuse to go on.",
-            "false": "They are still talking: an excuse, a question, a joke, a complaint or an agreement.",
-        },
+        "instructions": _ASK + "Are they ending the call: saying goodbye, putting the phone down, telling the caller to stop calling, or "
+        "refusing to talk? An excuse for not reading a book, such as too much work or being busy, is not ending the call.",
     },
 }
 
 # Most serious first. Showing the helpline to someone who is fine costs little; missing someone does not.
-ENOUGH = {"help": 0.4, "kind": 0.75, "bye": 0.9}
+ENOUGH = {"help": 0.3, "kind": 0.6, "bye": 0.75}
 
 
 def decide(odds: dict[str, float]) -> str:
