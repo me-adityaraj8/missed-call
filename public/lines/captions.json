@@ -1,0 +1,34 @@
+{
+ "dracula": {
+  "en-IN": {
+   "opening": "You closed the book! I am locked in Dracula's castle, and you simply... closed the book! Every single door is bolted. Where on earth have you been?",
+   "voicemail": "Hello, Jonathan Harker speaking. Still imprisoned, thank you for asking. I do hope your evening is going well. My host has no reflection. Two pages, whenever convenient.",
+   "again": "Hello? Hello? The line is dreadful. I blame the wolves. Could you say that again?",
+   "bye": "Footsteps. I must go. The page is open, right where you left me. Please... read.",
+   "thanks": "You read it! Two whole pages! I have a plan now. Well, I have my eyes open, which is nearly a plan. Same time tomorrow?"
+  },
+  "hi-IN": {
+   "opening": "आपने किताब बंद कर दी! मैं ड्रैकुला के महल में क़ैद हूँ, और आपने बस... किताब बंद कर दी! हर दरवाज़े पर ताला है। आख़िर इतने दिन लगा कहाँ दिए आपने?",
+   "voicemail": "हेलो, जोनाथन हार्कर बोल रहा हूँ। जी हाँ, अब भी क़ैद में हूँ। उम्मीद है आपकी शाम अच्छी गुज़र रही है। मेरे मेज़बान की तो आईने में परछाईं ही नहीं बनती। फ़ुर्सत मिले तो... दो पन्ने?",
+   "again": "हेलो? हेलो? आवाज़ कट रही है। शायद भेड़ियों की वजह से। ज़रा फिर से कहिए?",
+   "bye": "क़दमों की आहट... मुझे जाना होगा। पन्ना वहीं खुला है, जहाँ आपने मुझे छोड़ा था। पढ़िएगा ज़रूर।",
+   "thanks": "आपने पढ़ लिया! पूरे दो पन्ने! अब मेरे पास एक योजना है। मतलब... आँखें खुली रखनी हैं। योजना ही समझिए। कल फिर मिलें?"
+  }
+ },
+ "poos-ki-raat": {
+  "en-IN": {
+   "opening": "Hello? Are you warm? Good, good. I am lying in a frozen field, exactly where you left me. Even my dog asked about you. So... where did you go?",
+   "voicemail": "Halku here. You cut my call. Jabra says you must have a blanket. Tell us, one day... what is that like?",
+   "again": "Hello? What? The wind is eating your words! Say it again!",
+   "bye": "My fingers are too cold to hold this phone. The page is open, right where you left us. Go. Read.",
+   "thanks": "You read it! Jabra, look, our friend came back! I am warm tonight. First time this winter. Come again tomorrow?"
+  },
+  "hi-IN": {
+   "opening": "हेलो? गरम हो न? अच्छा है, अच्छा है। मैं तो वहीं ठंडे खेत में पड़ा हूँ, जहाँ तुमने छोड़ा था। जबरा भी पूछ रहा था तुम्हें। तो... इतने दिन लगा कहाँ दिए?",
+   "voicemail": "हल्कू बोल रहा हूँ। फ़ोन काट दिया न? जबरा कहता है, तुम्हारे पास रज़ाई है। कभी बताना... रज़ाई में कैसा लगता है।",
+   "again": "हेलो? क्या कहा? हवा सारी बात उड़ा ले जाती है! फिर से बोलो!",
+   "bye": "उँगलियाँ जम गईं, अब फ़ोन नहीं पकड़ा जाता। पन्ना वहीं खुला है। जाओ, पढ़ो।",
+   "thanks": "पढ़ लिया! अरे जबरा, देख, अपना दोस्त लौट आया! आज बदन में गरमी है, दोस्त। इस जाड़े में पहली बार। कल फिर आना?"
+  }
+ }
+}
