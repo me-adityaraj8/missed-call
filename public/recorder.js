@@ -5,11 +5,27 @@ import { context } from "./sound.js";
 
 const TYPES = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"];
 let stream, tape, chunks, timer, source;
+let latest = 0; // a microphone allowed too late, after release() or a newer start(), is switched off at once
 
 export async function start(onLevel) {
   release();
+  const mine = latest;
   const wanted = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
-  stream = await navigator.mediaDevices.getUserMedia({ audio: wanted });
+  const allowed = await navigator.mediaDevices.getUserMedia({ audio: wanted });
+  if (mine !== latest) {
+    for (const track of allowed.getTracks()) track.stop();
+    throw new Error("replaced");
+  }
+  stream = allowed;
+  try {
+    await listen(onLevel, mine);
+  } catch (error) {
+    if (mine === latest) release();
+    throw error;
+  }
+}
+
+async function listen(onLevel, mine) {
   chunks = [];
   const mimeType = TYPES.find((t) => MediaRecorder.isTypeSupported(t));
   tape = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 32_000 });
@@ -18,6 +34,7 @@ export async function start(onLevel) {
 
   const audio = context();
   await audio.resume();
+  if (mine !== latest) throw new Error("replaced");
   const meter = audio.createAnalyser();
   meter.fftSize = 1024;
   source = audio.createMediaStreamSource(stream);
@@ -45,6 +62,7 @@ export function stop() {
 }
 
 export function release() {
+  latest++;
   clearInterval(timer);
   source?.disconnect();
   if (tape && tape.state !== "inactive") {

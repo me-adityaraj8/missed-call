@@ -81,12 +81,13 @@
   </symbol>
 </svg>
 
-<main class="view shelf" id="shelf" hidden>
+<main class="view shelf loading" id="shelf">
   <header class="sign">
     <h1>Missed Call</h1>
     <p>Stop reading, and someone from the book will phone you. In a hurry? Skip nine days.</p>
   </header>
   <ul class="covers" id="covers"></ul>
+  <div class="trouble" id="trouble" role="alert"></div>
   <footer class="ledge">
     <label class="lang">They speak <select id="lang"></select></label>
     <p>The voices are AI-generated. What you say is sent to Sarvam. We don't keep recordings.</p>
@@ -106,7 +107,7 @@
       <label for="words">Type your answer</label>
       <textarea id="words" rows="2" maxlength="300" enterkeyhint="send"></textarea>
     </form>
-    <p class="help" id="help" hidden>You can talk to a real person right now. In India, call Tele-MANAS on <a href="tel:14416">14416</a>. It is free and open all day and night. Elsewhere, call your local emergency number.</p>
+    <div class="help" id="help" role="alert"></div>
     <div class="buttons" id="buttons"></div>
     <button class="link" id="switch" type="button" hidden></button>
     <p class="fine">AI-generated voice</p>

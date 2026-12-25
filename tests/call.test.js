@@ -9,7 +9,7 @@ const REPLY = { state: "s2", heard: "Work", mode: "tease", over: false, again: f
 
 function setup({ answers = [REPLY], begin = { state: "s1" }, mic = "works", speech, hold = false } = {}) {
   const log = [], held = [];
-  let say;
+  let say, allow;
   const deps = {
     api: {
       begin: async () => { log.push("begin"); if (begin instanceof Error) throw begin; return begin; },
@@ -22,7 +22,12 @@ function setup({ answers = [REPLY], begin = { state: "s1" }, mic = "works", spee
       speech: speech ?? (async (token) => (log.push(["fetch", token]), `clip:${token}`)),
     },
     recorder: {
-      start: async (onLevel) => { log.push("record"); if (mic !== "works") throw new Error("NotAllowedError"); say = onLevel; },
+      start: async (onLevel) => { 
+        log.push("record");
+        if (mic === "refused") throw new Error("NotAllowedError");
+        if (mic === "slow") await new Promise((r) => (allow = r));
+        say = onLevel;
+      },
       stop: async () => (log.push("stop"), "recording"),
       release: () => log.push("release"),
     },
@@ -31,14 +36,15 @@ function setup({ answers = [REPLY], begin = { state: "s1" }, mic = "works", spee
       stopAll: () => { log.push("stopAll"); held.splice(0).forEach((r) => r(false)); },
     },
     show: (state, details) => log.push(["show", state, details]),
-    wait: async () => {},
+    wait: async (ms) => { if (ms === 700 && mic !== "slow") await new Promise(() => {}); },
     listener: () => ({ feed: (level) => level }), // tests decide when speech is "done"
     lines: Object.fromEntries(["opening", "again", "bye"].map((k) => [k, { url: k, text: k }])),
   };
   const call = createCall(deps);
   const shown = () => log.filter((l) => l[0] === "show").map((l) => l[1]);
   const played = () => log.filter((l) => l[0] === "play").map((l) => l[1]);
-  return { call, log, held, shown, played, say: (answer) => say(answer) };
+  const last = () => log.filter((l) => l[0] === "show").at(-1);
+  return { call, log, held, shown, played, last, say: (answer) => say(answer), allow: () => allow() };
 }
 
 test("a whole turn: opening, listen, think, speak, listen again", async () => {
@@ -156,17 +162,166 @@ test("a reply arriving after hang-up is ignored", async () => {
   assert.equal(t.shown().at(-1), "ended");
 });
 
-test("lost connection plays 'again', then 'bye' the second time", async () => {
+test("words that were lost are never joked about, and the second time the call ends with the number to ring", async () => {
   const t = setup({ answers: [new Error("offline")] });
   await t.call.start();
   t.say("done");
   await settle();
-  assert.deepEqual(t.played(), ["opening", "again"]);
-  assert.equal(t.shown().at(-1), "listening");
+  assert.deepEqual(t.played(), ["opening"]);
+  assert.deepEqual(t.last(), ["show", "listening", { mode: "tease", note: "The line dropped. Please say that again." }]);
   t.say("done");
   await settle();
-  assert.deepEqual(t.played(), ["opening", "again", "bye"]);
-  assert.equal(t.shown().at(-1), "ended");
+  assert.deepEqual(t.played(), ["opening"]);
+  assert.deepEqual(t.last(), ["show", "ended", { mode: "unsure" }]);
+});
+
+test("the server can say that the words were lost", async () => {
+  const lost = { state: "s2", lines: [], again: true, lost: true, over: false, mode: "tease" };
+  const t = setup({ answers: [lost] });
+  await t.call.start();
+  t.say("done");
+  await settle();
+  assert.deepEqual(t.played(), ["opening"]);
+  t.call.hangUp();
+  assert.deepEqual(t.last(), ["show", "ended", { mode: "unsure" }]);
+});
+
+test("a good reply after lost words puts things right", async () => {
+  const t = setup({ answers: [new Error("offline"), REPLY] });
+  await t.call.start();
+  for (let i = 0; i < 2; i++) { t.say("done"); await settle(); }
+  t.call.hangUp();
+  assert.deepEqual(t.last(), ["show", "ended", { mode: "tease" }]);
+});
+
+test("typed words that were lost come back to the box", async () => {
+  const t = setup({ mic: "refused", answers: [new Error("offline")] });
+  await t.call.start();
+  t.call.sendText("I had exams");
+  await settle();
+  assert.equal(t.last()[1], "typing");
+  assert.equal(t.last()[2].words, "I had exams");
+});
+
+test("serious news that arrives after hanging up still reaches the screen", async () => {
+  for (const mode of ["help", "kind"]) {
+    let arrive;
+    const t = setup({ answers: [new Promise((r) => (arrive = r))] });
+    await t.call.start();
+    t.say("done");
+    await settle();
+    t.call.hangUp();
+    arrive({ ...REPLY, mode });
+    await settle();
+    assert.deepEqual(t.played(), ["opening"]);
+    assert.deepEqual(t.last(), ["show", "ended", { mode }]);
+  }
+});
+
+test("while the microphone is slow to open, the screen asks for it and keeps the number", async () => {
+  const t = setup({ mic: "slow", answers: [{ ...REPLY, mode: "help" }] });
+  t.call.start();
+  await settle();
+  assert.deepEqual(t.last(), ["show", "asking", { mode: "tease" }]);
+  t.allow();
+  await settle();
+  assert.equal(t.last()[1], "listening");
+  t.say("done");
+  await settle();
+  assert.deepEqual(t.last(), ["show", "asking", { mode: "help" }]);
+});
+
+test("hanging up while the microphone opens stays hung up", async () => {
+  let ask;
+  const shown = [];
+  const call = createCall({
+    api: { begin: async () => ({ state: "s1" }) },
+    recorder: { start: () => new Promise(() => {}), stop: async () => "", release() {} },
+    sound: { play: async () => true, stopAll() {} }, show: (state) => shown.push(state),
+    wait: () => new Promise((r) => (ask = r)),
+    listener: () => ({ feed: () => null }), lines: { opening: {}, again: {}, bye: {} },
+  });
+  call.start();
+  await settle();
+  call.hangUp();
+  ask();
+  await settle();
+  assert.equal(shown.at(-1), "ended");
+});
+
+test("a microphone that fails after it was allowed is switched off", async () => {
+  const t = setup({ mic: "refused" });
+  await t.call.start();
+  assert.ok(t.log.lastIndexOf("release") > t.log.indexOf("record"));
+});
+
+test("a microphone given up on does not switch the next one to typing", async () => {
+  const starts = [], shown = [];
+  const call = createCall({
+    api: { begin: async () => ({ state: "s1" }) },
+    recorder: { start: () => new Promise((ok, no) => starts.push({ ok, no })), stop: async () => "", release() {} },
+    sound: { play: async () => true, stopAll() {} }, show: (state) => shown.push(state), wait: () => new Promise(() => {}),
+    listener: () => ({ feed: () => null }), lines: { opening: {}, again: {}, bye: {} },
+  });
+  call.start();
+  await settle();
+  call.typeInstead();
+  call.speakInstead();
+  await settle();
+  starts[0].no(new Error("replaced"));
+  starts[1].ok();
+  await settle();
+  assert.equal(shown.at(-1), "listening");
+  call.pause();
+  call.resume();
+  await settle();
+  assert.equal(starts.length, 3); // still talking, not typing
+});
+
+test("leaving the page stops the voice, and coming back starts that line again", async () => {
+  const t = setup({ hold: true });
+  t.call.start();
+  await settle();
+  t.held.shift()(true);
+  await settle();
+  t.say("done");
+  await settle();
+  t.call.pause();
+  await settle();
+  assert.deepEqual(t.played(), ["opening", "clip:a"]);
+  assert.equal(t.held.length, 0);
+  t.call.resume();
+  await settle();
+  assert.deepEqual(t.played(), ["opening", "clip:a", "clip:a"]);
+});
+
+test("leaving the page switches the microphone off, and coming back listens again", async () => {
+  const t = setup();
+  await t.call.start();
+  const before = t.log.filter((l) => l === "release").length;
+  t.call.pause();
+  assert.ok(t.log.filter((l) => l === "release").length > before);
+  t.say("done");
+  await settle();
+  assert.ok(!t.log.some((l) => l[0] === "turn"));
+  t.call.resume();
+  await settle();
+  assert.equal(t.log.filter((l) => l === "record").length, 2);
+  assert.equal(t.last()[1], "listening");
+});
+
+test("the microphone does not open while the page is away", async () => {
+  const t = setup({ hold: true });
+  t.call.start();
+  await settle();
+  t.call.pause();
+  await settle();
+  assert.ok(!t.log.includes("record"));
+  t.call.hangUp();
+  t.call.resume();
+  await settle();
+  assert.deepEqual(t.played(), ["opening"]);
+  assert.equal(t.last()[1], "ended");
 });
 
 test("saying nothing is not sent to the server", async () => {

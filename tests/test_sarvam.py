@@ -189,3 +189,34 @@ def test_the_chat_model_sorts_when_prism_is_down(answer, mode):
 def test_no_verdict_is_a_failure_not_a_joke(answer):
     with pytest.raises(SarvamDown):
         sorter(answer)[0].sort("Hello")
+
+
+@pytest.mark.parametrize("odds", [{}, {"help": 0.9}, {"help": None, "kind": 0.1, "bye": 0.1}])
+def test_a_strange_answer_from_prism_goes_to_the_chat_model(odds):
+    answers = {k: SimpleNamespace(noul=v) for k, v in odds.items()}
+    reply = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="HELP"))])
+    client = SimpleNamespace(
+        decisions=SimpleNamespace(create=lambda **_: SimpleNamespace(answers=answers)),
+        chat=SimpleNamespace(completions_v2=lambda **_: reply),
+    )
+    assert Sarvam(client, None).sort("I want to die") == "help"
+
+
+def test_a_busy_beta_voice_rests_only_a_few_seconds():
+    """Several calls at once can hit the limit on simultaneous voices; it clears in about five seconds."""
+    now = [0.0]
+
+    class Busy(Speech):
+        def convert_stream(self, **request):
+            self.asked.append(request["model"])
+            if request["model"] == "secret-model" and now[0] < 5:
+                error = RuntimeError()
+                error.status_code = 429
+                raise error
+            yield b"audio"
+
+    speech = Busy()
+    s = sarvam(speech, clock=lambda: now[0])
+    for now[0] in (0.0, 4.0, 9.0):
+        s.speak(LINE, "en-IN", "v")
+    assert speech.asked == ["secret-model", BACKUP_MODEL, BACKUP_MODEL, "secret-model"]

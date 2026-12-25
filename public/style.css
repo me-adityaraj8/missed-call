@@ -42,6 +42,12 @@ button { cursor: pointer; touch-action: manipulation; }
 .covers button:hover { background: #2c2390; }
 .covers button:disabled { background: var(--red); opacity: 1; cursor: default; }
 
+/* the shelf is in the page from the start, but only shows itself if the books are slow to come */
+.shelf.loading { animation: appear 0s 0.6s backwards; }
+.shelf.loading .ledge { display: none; }
+@keyframes appear { from { visibility: hidden; } }
+.trouble p { margin: 0 1.25rem 1rem; font-weight: 700; font-size: 1.25rem; }
+.trouble .big { margin: 0 1.25rem 2rem; }
 .ledge { margin-top: auto; padding: 1rem 1.25rem max(1.25rem, env(safe-area-inset-bottom)); border-top: 10px solid var(--red); display: grid; gap: 0.75rem; }
 .ledge p { font-size: 0.95rem; line-height: 1.4; max-width: 40em; }
 .lang { font-weight: 700; }
@@ -69,7 +75,8 @@ button { cursor: pointer; touch-action: manipulation; }
 .typing { width: 100%; max-width: 30rem; margin-top: 1rem; }
 .typing label { font-weight: 700; }
 .typing textarea { width: 100%; margin-top: 0.35rem; padding: 0.7rem 0.9rem; font: inherit; color: var(--ink); background: #fff; border: 0; border-radius: 8px; resize: vertical; }
-.help { max-width: 30rem; margin-top: 1rem; padding: 0.9rem 1rem; background: #fff; color: var(--ink); border-radius: 8px; font-weight: 600; }
+.help { max-width: 30rem; }
+.help p { margin-top: 1rem; padding: 0.9rem 1rem; background: #fff; color: var(--ink); border-radius: 8px; font-weight: 600; }
 .help a { font-weight: 700; font-size: 1.25em; color: inherit; }
 .phone .link { margin-top: 0.5rem; }
 .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; width: 100%; max-width: 30rem; margin-top: 1.25rem; }

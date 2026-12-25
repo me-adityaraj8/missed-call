@@ -9,6 +9,7 @@ from app.tags import strip_tags
 BACKUP_MODEL = "bulbul:v4-flash"
 CHAT_MODEL = "sarvam-105b-conversations"  # made for live voice calls; never reasons
 REST_AFTER_FAILURE = 300  # seconds before trying the beta voice again
+REST_WHEN_BUSY = 8  # too many voices at once: this clears in about five seconds
 
 log = logging.getLogger("missed-call")
 
@@ -46,15 +47,18 @@ class Sarvam:
         """How serious the reader is: tease, kind, help or bye."""
         for _ in range(2):  # quick, and the helpline depends on it
             try:
-                answers = self._try("sorting", lambda: self.client.decisions.create(
-                    model="sarvam-prism", state=heard, questions=QUESTIONS, request_options=_limit(3)).answers)
-                return decide({mode: answers[mode].noul for mode in QUESTIONS})
+                return self._try("sorting", lambda: self._decide(heard))
             except SarvamDown:
                 pass
         mode = parse_backup(self.think([{"role": "system", "content": BACKUP_ASK}, {"role": "user", "content": heard}]))
         if mode is None:
             raise SarvamDown
         return mode
+
+    def _decide(self, heard: str) -> str:
+        answers = self.client.decisions.create(
+            model="sarvam-prism", state=heard, questions=QUESTIONS, request_options=_limit(3)).answers
+        return decide({mode: answers[mode].noul for mode in QUESTIONS})
 
     def think(self, messages: list[dict]) -> str:
         try:
@@ -74,8 +78,8 @@ class Sarvam:
         if self.beta_model and self.clock() >= self.beta_rests_until:
             try:
                 return self._voice(self.beta_model, line, lang, voice)
-            except SarvamDown:
-                self.beta_rests_until = self.clock() + REST_AFTER_FAILURE
+            except SarvamDown as down:
+                self.beta_rests_until = self.clock() + (REST_WHEN_BUSY if down.busy else REST_AFTER_FAILURE)
         return self._voice(BACKUP_MODEL, strip_tags(line), lang, voice)
 
     def _voice(self, model: str, text: str, lang: str, voice: str) -> bytes:

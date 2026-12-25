@@ -1,86 +1,174 @@
 {
- "dracula": [
-  {
-   "who": "reader",
-   "text": "Sorry, sorry, work has been crazy.",
-   "url": "/sample/dracula/0.mp3"
-  },
-  {
-   "who": "caller",
-   "text": "Work has been crazy? My host does not breakfast, lunch, or dine, and bolts every door in the castle. I shall put that on the bill. Please, just two more pages?",
-   "url": "/sample/dracula/1.mp3"
-  },
-  {
-   "who": "reader",
-   "text": "Honestly? I opened Instagram and two hours disappeared.",
-   "url": "/sample/dracula/2.mp3"
-  },
-  {
-   "who": "caller",
-   "text": "Instagram? I do not know that hotel, but two hours is a frightful waste when one is trying to escape. What would you do if every door were locked and bolted?",
-   "url": "/sample/dracula/3.mp3"
-  },
-  {
-   "who": "reader",
-   "text": "I don't know. Call the police?",
-   "url": "/sample/dracula/4.mp3"
-  },
-  {
-   "who": "caller",
-   "text": "Call the police? Well, that is a novel idea. I suppose I might write to Scotland Yard about the lack of exit doors, though I am not sure they handle Transylvanian hospitality complaints.",
-   "url": "/sample/dracula/5.mp3"
-  },
-  {
-   "who": "reader",
-   "text": "Okay, fine. Two pages.",
-   "url": "/sample/dracula/6.mp3"
-  },
-  {
-   "who": "caller",
-   "text": "Two pages, then! I shall await them with what politeness I can muster. Goodbye for now.",
-   "url": "/sample/dracula/7.mp3"
-  }
- ],
- "poos-ki-raat": [
-  {
-   "who": "reader",
-   "text": "सॉरी यार, एग्ज़ाम चल रहे थे।",
-   "url": "/sample/poos-ki-raat/0.mp3"
-  },
-  {
-   "who": "caller",
-   "text": "एग्ज़ाम? वो क्या होते हैं? कोई नई किस्म की फसल काटते हैं क्या? खैर, मेरा तो ठंड से दम निकल रहा है। दो पन्ने और पलट लो, फिर देखना मेरा क्या होता है।",
-   "url": "/sample/poos-ki-raat/1.mp3"
-  },
-  {
-   "who": "reader",
-   "text": "सच बताऊँ? रजाई में लेटकर फ़िल्म देख रहा था।",
-   "url": "/sample/poos-ki-raat/2.mp3"
-  },
-  {
-   "who": "caller",
-   "text": "फ़िल्म? वो क्या होती है? कोई रंगीन कंबल बुनने का काम है क्या? अगर तुम मेरी जगह होते तो क्या करते?",
-   "url": "/sample/poos-ki-raat/3.mp3"
-  },
-  {
-   "who": "reader",
-   "text": "पढ़ने से मुझे क्या मिलेगा?",
-   "url": "/sample/poos-ki-raat/4.mp3"
-  },
-  {
-   "who": "caller",
-   "text": "दो पन्ने पढ़ लो, बदले में मैं तुम्हें अपनी ठंडक, अपनी चिलम का धुआँ और जबरा की नाक की गर्माहट दूँगा। सौदा है?",
-   "url": "/sample/poos-ki-raat/5.mp3"
-  },
-  {
-   "who": "reader",
-   "text": "ठीक है बाबा, दो पन्ने।",
-   "url": "/sample/poos-ki-raat/6.mp3"
-  },
-  {
-   "who": "caller",
-   "text": "ठीक है बाबा। अब फ़ोन रखो और जल्दी से पढ़ना, मेरी छाती जम रही है। जय राम जी की।",
-   "url": "/sample/poos-ki-raat/7.mp3"
-  }
- ]
+ "dracula": {
+  "en-IN": [
+   {
+    "who": "reader",
+    "text": "Sorry, sorry, work has been crazy.",
+    "url": "/sample/dracula/en-IN/0.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "Work has been crazy? My host does not breakfast, lunch, or dine, and bolts every door in the castle. I shall put that on the bill. Please, just two more pages?",
+    "url": "/sample/dracula/en-IN/1.mp3"
+   },
+   {
+    "who": "reader",
+    "text": "Honestly? I opened Instagram and two hours disappeared.",
+    "url": "/sample/dracula/en-IN/2.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "Instagram? I do not know that hotel, but two hours is a frightful waste when one is trying to escape. What would you do if every door were locked and bolted?",
+    "url": "/sample/dracula/en-IN/3.mp3"
+   },
+   {
+    "who": "reader",
+    "text": "I don't know. Call the police?",
+    "url": "/sample/dracula/en-IN/4.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "Call the police? Well, that is a novel idea. I suppose I might write to Scotland Yard about the lack of exit doors, though I am not sure they handle Transylvanian hospitality complaints.",
+    "url": "/sample/dracula/en-IN/5.mp3"
+   },
+   {
+    "who": "reader",
+    "text": "Okay, fine. Two pages.",
+    "url": "/sample/dracula/en-IN/6.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "Two pages, then! I shall await them with what politeness I can muster. Goodbye for now.",
+    "url": "/sample/dracula/en-IN/7.mp3"
+   }
+  ],
+  "hi-IN": [
+   {
+    "who": "reader",
+    "text": "सॉरी सॉरी, ऑफ़िस में बहुत काम था।",
+    "url": "/sample/dracula/hi-IN/0.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "ऑफ़िस का काम? यहाँ मेरे मेज़बान मुझे दिन में कभी नहीं देखते और शीशे में उनका अक्स भी नहीं दिखता। क्या ऑफ़िस में भी दिन में दरवाज़े बंद रहते हैं? बस दो पन्ने और पढ़ लीजिए।",
+    "url": "/sample/dracula/hi-IN/1.mp3"
+   },
+   {
+    "who": "reader",
+    "text": "सच बताऊँ? इंस्टाग्राम खोला और दो घंटे निकल गए।",
+    "url": "/sample/dracula/hi-IN/2.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "इंस्टाग्राम? क्या वह टेलीग्राफ़ की नई मशीन है? देखिए, मेरे बिल में उसके दो घंटे शामिल नहीं हैं। बाहर गलियारे में कदमों की आहट हो रही है। बताइए, आप मेरी जगह होते तो क्या करते?",
+    "url": "/sample/dracula/hi-IN/3.mp3"
+   },
+   {
+    "who": "reader",
+    "text": "पता नहीं। पुलिस को बुला लो?",
+    "url": "/sample/dracula/hi-IN/4.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "पुलिस? जी, बहुत अच्छा सुझाव है। लेकिन इस महल में कोई टेलीफ़ोन नहीं है। दो पन्ने पढ़ लीजिए, मैं डाक से टेलीग्राम भेज दूँगा। बस अब जल्दी कीजिए।",
+    "url": "/sample/dracula/hi-IN/5.mp3"
+   },
+   {
+    "who": "reader",
+    "text": "ठीक है, दो पन्ने। बाय।",
+    "url": "/sample/dracula/hi-IN/6.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "बाय। दो पन्ने पढ़ने के लिए धन्यवाद। अब मैं दरवाज़े की कुंडी दोबारा जाँच लेता हूँ।",
+    "url": "/sample/dracula/hi-IN/7.mp3"
+   }
+  ]
+ },
+ "poos-ki-raat": {
+  "hi-IN": [
+   {
+    "who": "reader",
+    "text": "सॉरी यार, एग्ज़ाम चल रहे थे।",
+    "url": "/sample/poos-ki-raat/hi-IN/0.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "एग्ज़ाम? वो क्या होते हैं? कोई नई किस्म की फसल काटते हैं क्या? खैर, मेरा तो ठंड से दम निकल रहा है। दो पन्ने और पलट लो, फिर देखना मेरा क्या होता है।",
+    "url": "/sample/poos-ki-raat/hi-IN/1.mp3"
+   },
+   {
+    "who": "reader",
+    "text": "सच बताऊँ? रजाई में लेटकर फ़िल्म देख रहा था।",
+    "url": "/sample/poos-ki-raat/hi-IN/2.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "फ़िल्म? वो क्या होती है? कोई रंगीन कंबल बुनने का काम है क्या? अगर तुम मेरी जगह होते तो क्या करते?",
+    "url": "/sample/poos-ki-raat/hi-IN/3.mp3"
+   },
+   {
+    "who": "reader",
+    "text": "पढ़ने से मुझे क्या मिलेगा?",
+    "url": "/sample/poos-ki-raat/hi-IN/4.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "दो पन्ने पढ़ लो, बदले में मैं तुम्हें अपनी ठंडक, अपनी चिलम का धुआँ और जबरा की नाक की गर्माहट दूँगा। सौदा है?",
+    "url": "/sample/poos-ki-raat/hi-IN/5.mp3"
+   },
+   {
+    "who": "reader",
+    "text": "ठीक है बाबा, दो पन्ने।",
+    "url": "/sample/poos-ki-raat/hi-IN/6.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "ठीक है बाबा। अब फ़ोन रखो और जल्दी से पढ़ना, मेरी छाती जम रही है। जय राम जी की।",
+    "url": "/sample/poos-ki-raat/hi-IN/7.mp3"
+   }
+  ],
+  "en-IN": [
+   {
+    "who": "reader",
+    "text": "Sorry, I had exams.",
+    "url": "/sample/poos-ki-raat/en-IN/0.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "Exams? You sit in a warm room with books while my chest freezes like a demon's claw. Just turn two more pages so I can find out if I survive this night.",
+    "url": "/sample/poos-ki-raat/en-IN/1.mp3"
+   },
+   {
+    "who": "reader",
+    "text": "Honestly? I was in bed, watching a film.",
+    "url": "/sample/poos-ki-raat/en-IN/2.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "A film? I thought it was some new kind of lantern to burn in the field. Jabra says you are all mad. What would you do with only this old sheet?",
+    "url": "/sample/poos-ki-raat/en-IN/3.mp3"
+   },
+   {
+    "who": "reader",
+    "text": "What do I get if I read?",
+    "url": "/sample/poos-ki-raat/en-IN/4.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "I will give you the sleep that has run away from my eyes. Turn the page and take it. My dog Jabra will even stop whining, if you keep reading.",
+    "url": "/sample/poos-ki-raat/en-IN/5.mp3"
+   },
+   {
+    "who": "reader",
+    "text": "Okay, okay, two pages. Bye.",
+    "url": "/sample/poos-ki-raat/en-IN/6.mp3"
+   },
+   {
+    "who": "caller",
+    "text": "Good, good. I will be here in the dark. Bye.",
+    "url": "/sample/poos-ki-raat/en-IN/7.mp3"
+   }
+  ]
+ }
 }

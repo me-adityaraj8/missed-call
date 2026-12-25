@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from sarvamai import SarvamAI
 
 from app.books import BOOKS, LANGUAGES
-from app.call import REPLIES_PER_CALL, Call
+from app.call import REPLIES_PER_CALL, Call, NotJudged
 from app.limits import MemoryCounter, RedisCounter
 from app.sarvam import Sarvam, SarvamDown
 from app.state import BadToken, seal, unseal
@@ -112,14 +112,17 @@ def take_turn(
         try:
             heard = sarvam.hear(sound, f"clip.{ENDINGS.get(kind, 'webm')}")
         except SarvamDown:
-            heard = ""
+            return _again(call, secret, lost=True)
     if not heard:
         return _again(call, secret)
 
     used = counter.add(f"replies:{call.id}", HOUR)
     if used > REPLIES_PER_CALL:
         return _answer(call, secret, over=True)
-    reply = call.reply(sarvam, heard, REPLIES_PER_CALL - used + 1)
+    try:
+        reply = call.reply(sarvam, heard, REPLIES_PER_CALL - used + 1)
+    except NotJudged:
+        return _again(call, secret, lost=True)
     if reply is None:
         return _again(call, secret)
     voice = BOOKS[call.book].voice
@@ -134,18 +137,20 @@ def take_turn(
     return _answer(call, secret, over=over, heard=heard, lines=lines)
 
 
-def _again(call: Call, secret: bytes) -> dict:
+def _again(call: Call, secret: bytes, lost: bool = False) -> dict:
+    """Lost: something was said and we never found out how serious it was, so the page must not joke about it."""
     call.silences += 1
-    return _answer(call, secret, over=call.silences >= 2, again=True)
+    return _answer(call, secret, over=call.silences >= 2, again=True, lost=lost)
 
 
-def _answer(call: Call, secret: bytes, over: bool, heard: str = "", lines: list = [], again: bool = False) -> dict:
+def _answer(call: Call, secret: bytes, over: bool, heard: str = "", lines: list = [], again: bool = False, lost: bool = False) -> dict:
     return {
         "state": seal(call.asdict(), secret + b"state"),
         "heard": heard,
         "mode": call.mode,
         "lines": lines,
         "again": again,
+        "lost": lost,
         "over": over,
     }
 

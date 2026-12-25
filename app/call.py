@@ -14,6 +14,10 @@ REPLIES_PER_CALL = 6
 LINES = json.loads((Path(__file__).resolve().parent.parent / "content" / "lines.json").read_text(encoding="utf-8"))
 
 
+class NotJudged(Exception):
+    """Nobody could say how serious the reader is, so nothing may be joked about."""
+
+
 @dataclass
 class Call:
     book: str
@@ -40,7 +44,7 @@ class Call:
             said = sarvam.sort(heard)
         except SarvamDown:
             if self.mode not in GENTLE:
-                return None  # never joke without knowing how serious it is
+                raise NotJudged from None
             said = self.mode
         self.leaving = said == "bye"
         # once things are serious they stay serious

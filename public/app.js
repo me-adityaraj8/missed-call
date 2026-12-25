@@ -1,4 +1,5 @@
 import { createCall } from "./call.js";
+import { HELP, NUMBER } from "./help.js";
 import { daysSince, load, ringing, skipNineDays, today } from "./place.js";
 import * as recorder from "./recorder.js";
 import { createListener } from "./silence.js";
@@ -18,9 +19,16 @@ const COVERS = {
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const [books, captions] = await Promise.all(
-  ["/api/books", "/lines/captions.json"].map((u) => fetch(u).then((r) => r.json())),
-);
+const get = async (url) => {
+  const answer = await fetch(url);
+  if (!answer.ok) throw new Error(answer.status);
+  return answer.json();
+};
+const [books, captions] = await Promise.all(["/api/books", "/lines/captions.json"].map(get)).catch((error) => {
+  $("trouble").innerHTML = `<p>The books did not load. Check your connection.</p><button class="big" type="button">Try again</button>`;
+  $("trouble").querySelector("button").onclick = () => location.reload();
+  throw error;
+});
 const byId = Object.fromEntries(books.map((b) => [b.id, b]));
 
 const remember = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
@@ -42,6 +50,7 @@ const line = (book, kind) => ({
 
 function showView(id) {
   for (const view of document.querySelectorAll(".view")) view.hidden = view.id !== id;
+  $("shelf").classList.remove("loading");
   scrollTo(0, 0);
 }
 
@@ -86,6 +95,41 @@ async function skip(book, li) {
   showRinging(book);
 }
 
+// Changed only when it comes or goes, so a screen reader says it once.
+function showHelp(needed) {
+  const box = $("help"), lang = needed ? $("lang").value : "";
+  if ((box.dataset.lang ?? "") === lang) return;
+  box.dataset.lang = lang;
+  if (!needed) return box.replaceChildren();
+  const text = document.createElement("p"), link = document.createElement("a");
+  text.lang = lang.slice(0, 2).replace("od", "or");
+  link.href = `tel:${NUMBER}`;
+  link.textContent = NUMBER;
+  const [before, after] = HELP[lang].split("{number}");
+  text.append(before, link, after);
+  box.replaceChildren(text);
+}
+
+// Hang up appears where Answer was, so a double tap must not reach it.
+const TOO_SOON = 500;
+let buttonsSince = 0;
+function showButtons(buttons) {
+  const box = $("buttons");
+  if ([...box.children].map((b) => b.textContent).join() !== buttons.map(([label]) => label).join()) {
+    buttonsSince = performance.now();
+    box.replaceChildren(...buttons.map(([label, , look]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.className = look ?? "";
+      return b;
+    }));
+  }
+  buttons.forEach(([, action], i) => {
+    box.children[i].onclick = () => performance.now() - buttonsSince >= TOO_SOON && action();
+  });
+}
+
 // Draws the phone. Everything not mentioned is cleared or hidden.
 function showPhone(book, state, { status, caption = "", heard = "", mode, typing, buttons = [], change }) {
   const phone = $("phone");
@@ -94,7 +138,7 @@ function showPhone(book, state, { status, caption = "", heard = "", mode, typing
   phone.dataset.state = state;
   // once someone types, the picture stays small so the box and its buttons fit above the fold
   if (typing) phone.classList.add("writing");
-  else if (state === "ringing" || state === "listening") phone.classList.remove("writing");
+  else if (["ringing", "asking", "listening"].includes(state)) phone.classList.remove("writing");
   phone.style.setProperty("--level", 0);
   $("scene-use").setAttribute("href", `#scene-${book.id}`);
   $("status").textContent = status;
@@ -102,19 +146,12 @@ function showPhone(book, state, { status, caption = "", heard = "", mode, typing
   $("place").textContent = state === "ringing" ? book.place : "";
   $("heard").textContent = heard && `You: ${heard}`;
   if ($("caption").textContent !== caption) $("caption").textContent = caption;
-  $("help").hidden = mode !== "help";
+  showHelp(mode === "help" || mode === "unsure");
   $("typing").hidden = !typing;
   $("typing").onsubmit = (e) => { e.preventDefault(); typing?.(); };
   $("switch").hidden = !change;
   if (change) [$("switch").textContent, $("switch").onclick] = change;
-  $("buttons").replaceChildren(...buttons.map(([label, action, look]) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = label;
-    b.className = look ?? "";
-    b.onclick = action;
-    return b;
-  }));
+  showButtons(buttons);
   if (isNew) showView("phone");
 }
 
@@ -154,13 +191,18 @@ function answer(book) {
   const hangUp = ["Hang up", () => call.hangUp(), "no"];
   const screens = {
     speaking: ({ caption, heard }) => ({ status: "On the call", caption: (last = caption), heard, buttons: [hangUp] }),
+    asking: () => ({
+      status: "Allow the microphone to answer.", caption: last,
+      buttons: [hangUp], change: ["Type instead", () => call.typeInstead()],
+    }),
     listening: ({ note }) => ({
       status: note ?? "Your turn. Speak now.", caption: last,
       buttons: [hangUp, ["Done talking", () => call.doneTalking(), "yes"]],
       change: ["Type instead", () => call.typeInstead()],
     }),
     thinking: ({ heard }) => ({ status: `${name} is thinking…`, caption: "", heard, buttons: [hangUp] }),
-    typing: ({ note, noMicrophone }) => {
+    typing: ({ note, noMicrophone, words }) => {
+      if (words) $("words").value = words;
       const send = () => {
         const words = $("words").value.trim();
         if (!words) return $("words").focus();
@@ -175,6 +217,7 @@ function answer(book) {
     },
   };
   const show = (state, details) => {
+    if (current && current !== call) return; // a late word from a call that is over
     if (state === "sample") return playSample(book);
     if (state === "ended") return afterCall(book, details.mode);
     showPhone(book, state, { mode: details.mode, ...screens[state](details) });
@@ -185,16 +228,10 @@ function answer(book) {
     recorder: {
       ...recorder,
       async start(onLevel) {
-        // the browser may be asking for permission: say so, and offer typing meanwhile
-        const asking = setTimeout(() => show("listening", { note: "Allow the microphone to answer." }), 700);
-        try {
-          await recorder.start((level, ms) => {
-            $("phone").style.setProperty("--level", Math.min(1, level * 6));
-            onLevel(level, ms);
-          });
-        } finally {
-          clearTimeout(asking);
-        }
+        await recorder.start((level, ms) => {
+          $("phone").style.setProperty("--level", Math.min(1, level * 6));
+          onLevel(level, ms);
+        });
       },
     },
     sound, show, wait,
@@ -206,27 +243,35 @@ function answer(book) {
 }
 
 addEventListener("pagehide", () => current?.hangUp());
+// another app, another tab or a locked screen: nothing is recorded or spoken until they are back
+document.addEventListener("visibilitychange", () => (document.hidden ? current?.pause() : current?.resume()));
+$("words").onkeydown = (e) => {
+  if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+  e.preventDefault();
+  $("typing").requestSubmit();
+};
 
 function afterCall(book, mode) {
   current = null;
-  if (mode !== "kind" && mode !== "help") return showPages(book);
+  if (!["kind", "help", "unsure"].includes(mode)) return showPages(book);
   showPhone(book, "quiet", {
-    status: "Call ended", caption: "The book will wait.", mode,
+    status: "Call ended", caption: mode === "unsure" ? "The line dropped. The book will wait." : "The book will wait.", mode,
     buttons: [["Back to the shelf", showShelf, "yes"], ["Open the pages", () => showPages(book)]],
   });
 }
 
-// Shown when the day's live calls are used up: real replies to a scripted reader.
+// Shown when there are no live calls to be had: real replies to a scripted reader.
 async function playSample(book) {
   let stopped = false;
   const finish = () => { stopped = true; showPages(book); };
   const buttons = [["Skip to the pages", finish, "yes"]];
-  const status = "All of today's live calls are taken. Here is a sample call instead.";
-  const sample = await fetch("/sample/sample.json").then((r) => r.json()).catch(() => ({}));
-  if (!sample[book.id])
-    return showPhone(book, "quiet", { status: "All of today's live calls are taken.", caption: "You can still read the pages.", buttons });
+  const samples = (await get("/sample/sample.json").catch(() => ({})))[book.id];
+  if (!samples)
+    return showPhone(book, "quiet", { status: "No live calls right now.", caption: "You can still read the pages.", buttons });
+  const lang = samples[$("lang").value] ? $("lang").value : Object.keys(samples)[0];
+  const status = `No live calls right now. This is a sample call, in ${lang === "hi-IN" ? "Hindi" : "English"}.`;
   let heard = "";
-  for (const { who, text, url } of sample[book.id]) {
+  for (const { who, text, url } of samples[lang]) {
     if (stopped) return;
     if (who === "reader") heard = text;
     showPhone(book, "sample", { status, heard, caption: who === "reader" ? "" : text, buttons });

@@ -1,8 +1,9 @@
-"""Record the sample call in content/sample.json, played when the day's live calls run out.
+"""Record the sample calls in content/sample.json, played when there are no live calls to be had.
 
-uv run --env-file .env scripts/record_sample.py
+uv run --env-file .env scripts/record_sample.py [--only dracula/hi-IN]
 """
 
+import argparse
 import json
 import os
 import re
@@ -18,7 +19,10 @@ OUT = ROOT / "public" / "sample"
 
 
 def main() -> None:
-    sample = json.loads((ROOT / "content" / "sample.json").read_text(encoding="utf-8"))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", help="book/language")
+    only = parser.parse_args().only
+    samples = json.loads((ROOT / "content" / "sample.json").read_text(encoding="utf-8"))
     client = SarvamAI(api_subscription_key=os.environ["SARVAM_API_KEY"], timeout=60)
 
     def record(job) -> None:
@@ -29,16 +33,18 @@ def main() -> None:
             b"".join(client.text_to_speech.convert_stream(
                 text=piece, language_code=call["lang"], model=os.environ["SARVAM_TTS_MODEL"], speaker=voice))
             for piece in pieces if piece
-        ], OUT / book / f"{i}.mp3")
+        ], OUT / book / call["lang"] / f"{i}.mp3")
 
-    jobs = [(book, call, i, line) for book, call in sample.items() for i, line in enumerate(call["talk"])]
+    calls = [(book, call) for book, both in samples.items() for call in both]
+    jobs = [(book, call, i, line) for book, call in calls if only in (None, f"{book}/{call['lang']}") for i, line in enumerate(call["talk"])]
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(record, jobs))
-    shown = {
-        book: [{"who": who, "text": strip_tags(text), "url": f"/sample/{book}/{i}.mp3"}
-               for i, (who, text) in enumerate(call["talk"])]
-        for book, call in sample.items()
-    }
+    shown = {book: {} for book in samples}
+    for book, call in calls:
+        shown[book][call["lang"]] = [
+            {"who": who, "text": strip_tags(text), "url": f"/sample/{book}/{call['lang']}/{i}.mp3"}
+            for i, (who, text) in enumerate(call["talk"])
+        ]
     (OUT / "sample.json").write_text(json.dumps(shown, ensure_ascii=False, indent=1), encoding="utf-8")
 
 

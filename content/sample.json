@@ -1,30 +1,158 @@
 {
-  "dracula": {
-    "lang": "en-IN",
-    "reader_voice": "dev_en_conversational",
-    "talk": [
-      ["reader", "Sorry, sorry, work has been crazy."],
-      ["caller", "<angry>Work has been crazy? My host does not breakfast, lunch, or dine, and bolts every door in the castle. I shall put that on the bill. Please, just two more pages?"],
-      ["reader", "Honestly? I opened Instagram and two hours disappeared."],
-      ["caller", "<confused>Instagram? I do not know that hotel, but two hours is a frightful waste when one is trying to escape. What would you do if every door were locked and bolted?"],
-      ["reader", "I don't know. Call the police?"],
-      ["caller", "<angry>Call the police? Well, that is a novel idea. <fear>I suppose I might write to Scotland Yard about the lack of exit doors, though I am not sure they handle Transylvanian hospitality complaints."],
-      ["reader", "Okay, fine. Two pages."],
-      ["caller", "<happy>Two pages, then! I shall await them with what politeness I can muster. Goodbye for now."]
-    ]
-  },
-  "poos-ki-raat": {
-    "lang": "hi-IN",
-    "reader_voice": "mohit_hi_conversational",
-    "talk": [
-      ["reader", "सॉरी यार, एग्ज़ाम चल रहे थे।"],
-      ["caller", "<confused>एग्ज़ाम? वो क्या होते हैं? कोई नई किस्म की फसल काटते हैं क्या? <sad>खैर, मेरा तो ठंड से दम निकल रहा है। दो पन्ने और पलट लो, फिर देखना मेरा क्या होता है।"],
-      ["reader", "सच बताऊँ? रजाई में लेटकर फ़िल्म देख रहा था।"],
-      ["caller", "<angry>फ़िल्म? वो क्या होती है? कोई रंगीन कंबल बुनने का काम है क्या? <confused>अगर तुम मेरी जगह होते तो क्या करते?"],
-      ["reader", "पढ़ने से मुझे क्या मिलेगा?"],
-      ["caller", "<happy>दो पन्ने पढ़ लो, बदले में मैं तुम्हें अपनी ठंडक, अपनी चिलम का धुआँ और जबरा की नाक की गर्माहट दूँगा। सौदा है?"],
-      ["reader", "ठीक है बाबा, दो पन्ने।"],
-      ["caller", "<happy>ठीक है बाबा। अब फ़ोन रखो और जल्दी से पढ़ना, मेरी छाती जम रही है। जय राम जी की।"]
-    ]
-  }
+  "dracula": [
+    {
+      "lang": "en-IN",
+      "reader_voice": "dev_en_conversational",
+      "talk": [
+        [
+          "reader",
+          "Sorry, sorry, work has been crazy."
+        ],
+        [
+          "caller",
+          "<angry>Work has been crazy? My host does not breakfast, lunch, or dine, and bolts every door in the castle. I shall put that on the bill. Please, just two more pages?"
+        ],
+        [
+          "reader",
+          "Honestly? I opened Instagram and two hours disappeared."
+        ],
+        [
+          "caller",
+          "<confused>Instagram? I do not know that hotel, but two hours is a frightful waste when one is trying to escape. What would you do if every door were locked and bolted?"
+        ],
+        [
+          "reader",
+          "I don't know. Call the police?"
+        ],
+        [
+          "caller",
+          "<angry>Call the police? Well, that is a novel idea. <fear>I suppose I might write to Scotland Yard about the lack of exit doors, though I am not sure they handle Transylvanian hospitality complaints."
+        ],
+        [
+          "reader",
+          "Okay, fine. Two pages."
+        ],
+        [
+          "caller",
+          "<happy>Two pages, then! I shall await them with what politeness I can muster. Goodbye for now."
+        ]
+      ]
+    },
+    {
+      "lang": "hi-IN",
+      "reader_voice": "mohit_hi_conversational",
+      "talk": [
+        [
+          "reader",
+          "सॉरी सॉरी, ऑफ़िस में बहुत काम था।"
+        ],
+        [
+          "caller",
+          "<angry>ऑफ़िस का काम? यहाँ मेरे मेज़बान मुझे दिन में कभी नहीं देखते और शीशे में उनका अक्स भी नहीं दिखता। क्या ऑफ़िस में भी दिन में दरवाज़े बंद रहते हैं? बस दो पन्ने और पढ़ लीजिए।"
+        ],
+        [
+          "reader",
+          "सच बताऊँ? इंस्टाग्राम खोला और दो घंटे निकल गए।"
+        ],
+        [
+          "caller",
+          "<whisper>इंस्टाग्राम? क्या वह टेलीग्राफ़ की नई मशीन है? देखिए, मेरे बिल में उसके दो घंटे शामिल नहीं हैं। बाहर गलियारे में कदमों की आहट हो रही है। बताइए, आप मेरी जगह होते तो क्या करते?"
+        ],
+        [
+          "reader",
+          "पता नहीं। पुलिस को बुला लो?"
+        ],
+        [
+          "caller",
+          "<fear>पुलिस? जी, बहुत अच्छा सुझाव है। लेकिन इस महल में कोई टेलीफ़ोन नहीं है। दो पन्ने पढ़ लीजिए, मैं डाक से टेलीग्राम भेज दूँगा। बस अब जल्दी कीजिए।"
+        ],
+        [
+          "reader",
+          "ठीक है, दो पन्ने। बाय।"
+        ],
+        [
+          "caller",
+          "<happy>बाय। दो पन्ने पढ़ने के लिए धन्यवाद। अब मैं दरवाज़े की कुंडी दोबारा जाँच लेता हूँ।"
+        ]
+      ]
+    }
+  ],
+  "poos-ki-raat": [
+    {
+      "lang": "hi-IN",
+      "reader_voice": "mohit_hi_conversational",
+      "talk": [
+        [
+          "reader",
+          "सॉरी यार, एग्ज़ाम चल रहे थे।"
+        ],
+        [
+          "caller",
+          "<confused>एग्ज़ाम? वो क्या होते हैं? कोई नई किस्म की फसल काटते हैं क्या? <sad>खैर, मेरा तो ठंड से दम निकल रहा है। दो पन्ने और पलट लो, फिर देखना मेरा क्या होता है।"
+        ],
+        [
+          "reader",
+          "सच बताऊँ? रजाई में लेटकर फ़िल्म देख रहा था।"
+        ],
+        [
+          "caller",
+          "<angry>फ़िल्म? वो क्या होती है? कोई रंगीन कंबल बुनने का काम है क्या? <confused>अगर तुम मेरी जगह होते तो क्या करते?"
+        ],
+        [
+          "reader",
+          "पढ़ने से मुझे क्या मिलेगा?"
+        ],
+        [
+          "caller",
+          "<happy>दो पन्ने पढ़ लो, बदले में मैं तुम्हें अपनी ठंडक, अपनी चिलम का धुआँ और जबरा की नाक की गर्माहट दूँगा। सौदा है?"
+        ],
+        [
+          "reader",
+          "ठीक है बाबा, दो पन्ने।"
+        ],
+        [
+          "caller",
+          "<happy>ठीक है बाबा। अब फ़ोन रखो और जल्दी से पढ़ना, मेरी छाती जम रही है। जय राम जी की।"
+        ]
+      ]
+    },
+    {
+      "lang": "en-IN",
+      "reader_voice": "dev_en_conversational",
+      "talk": [
+        [
+          "reader",
+          "Sorry, I had exams."
+        ],
+        [
+          "caller",
+          "<sad>Exams? You sit in a warm room with books while my chest freezes like a demon's claw. [SIGH] Just turn two more pages so I can find out if I survive this night."
+        ],
+        [
+          "reader",
+          "Honestly? I was in bed, watching a film."
+        ],
+        [
+          "caller",
+          "<confused>A film? I thought it was some new kind of lantern to burn in the field. Jabra says you are all mad. What would you do with only this old sheet?"
+        ],
+        [
+          "reader",
+          "What do I get if I read?"
+        ],
+        [
+          "caller",
+          "<angry>I will give you the sleep that has run away from my eyes. Turn the page and take it. My dog Jabra will even stop whining, if you keep reading. [LAUGH]"
+        ],
+        [
+          "reader",
+          "Okay, okay, two pages. Bye."
+        ],
+        [
+          "caller",
+          "<whisper>Good, good. I will be here in the dark. Bye."
+        ]
+      ]
+    }
+  ]
 }

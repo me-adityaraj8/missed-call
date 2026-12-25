@@ -33,7 +33,7 @@ Both speak English, Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam,
 4. **Sarvam-105B Conversations** writes the reply in character, with an emotion for each part: angry, sad, a whisper, a sigh.
 5. **Sarvam's latest TTS model** speaks it with those emotions. If it is unavailable, Bulbul v4 Flash takes over.
 
-On a laptop, the caller starts answering about two seconds after you stop talking. The openings, voicemails and goodbyes are recorded ahead of time with the same voices, so the phone is always answered at once.
+On a laptop, the caller starts answering about two and a half seconds after you stop talking: 1.2 seconds to be sure you have finished, then about 1.2 more to hear, judge, think and speak (the middle of 8 turns; the slowest, on a server that had just started, took 2). The openings, voicemails and goodbyes are recorded ahead of time with the same voices, so the phone is always answered at once.
 
 ## He knows when to stop joking
 
@@ -41,11 +41,11 @@ The caller is there to tease you about your excuses. Some reasons for not readin
 
 - If you say someone has died, or you are ill or heartbroken, he drops the act, says so kindly, and does not ask you to read.
 - If you say you may hurt yourself, the page also shows Tele-MANAS (14416), India's free mental health line, for the rest of the call.
-- If that judgement cannot be made because a service is down, he does not joke. He blames the bad line and asks again.
+- If that judgement cannot be made because a service or the connection is down, he does not joke. The page asks you to say it again, and if the call ends that way, it shows the number too.
 
 This check is separate from the character. When one model did both jobs, it was too busy being funny: in 96 trials it misread about half of the serious ones. `scripts/try_sorting.py` tries 217 sayings in the eleven languages.
 
-He also never tells you what happens next in the book. Replies are checked for spoilers before they are spoken.
+He is also told not to say what happens next in the book. As a second guard, replies are checked against a list of names and words that would give it away. That list covers English and much of the Hindi.
 
 ## Privacy
 
@@ -69,7 +69,13 @@ SARVAM_API_KEY=your key
 uv run --env-file .env uvicorn app.main:app --port 8420
 ```
 
-Then open http://localhost:8420. Without a key, the phone still rings and plays a sample call.
+Then open http://localhost:8420.
+
+No key? The phone still rings, and plays a sample call:
+
+```bash
+uv run uvicorn app.main:app --port 8420
+```
 
 | Setting | What it does |
 |---|---|
@@ -88,6 +94,12 @@ uv run pytest -q
 node --test tests/*.test.js
 ```
 
+With the app running and Google Chrome installed, this drives the real page with faked answers:
+
+```bash
+node scripts/check_page.mjs
+```
+
 ## How it is put together
 
 Python (FastAPI) on Vercel, and plain JavaScript in the browser with no build step. The server keeps nothing between turns: the state of a call travels with the browser, signed so it cannot be changed.
@@ -103,4 +115,4 @@ Python (FastAPI) on Vercel, and plain JavaScript in the browser with no build st
 
 ## Sources
 
-Both books are out of copyright. The text is from Project Gutenberg and Hindi Wikisource, and the Hindi was corrected by hand against the page scans. Details are in [content/SOURCES.md](content/SOURCES.md). Built with help from Claude Code.
+Both books are out of copyright. The text is from Project Gutenberg and Hindi Wikisource, and the Hindi was corrected line by line against the page scans. Details are in [content/SOURCES.md](content/SOURCES.md). Built with help from Claude Code.

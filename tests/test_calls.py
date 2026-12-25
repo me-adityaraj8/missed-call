@@ -101,6 +101,7 @@ def test_silence_asks_again_without_calling_the_model(sarvam):
     sarvam.heard = ""
     r = turn(call().json()["state"]).json()
     assert r["again"] is True and r["over"] is False and sarvam.thoughts == []
+    assert r["lost"] is False
 
 
 def test_two_silences_end_the_call(sarvam):
@@ -127,6 +128,7 @@ def test_sarvam_failure_sounds_like_a_bad_line(sarvam, where):
     r = turn(call().json()["state"])
     assert r.status_code == 200 and r.json()["again"] is True
     assert "rror" not in r.text and "Sarvam" not in r.text
+    assert r.json()["lost"] is (where == "hear")  # once it is judged harmless, a joke about the line is fine
 
 
 def test_speech_failure_is_quiet(sarvam):
@@ -226,6 +228,7 @@ def test_never_jokes_without_knowing_how_serious_it_is(sarvam):
     sarvam.modes = [SarvamDown]
     r = turn(call().json()["state"], text="I don't want to live").json()
     assert r["again"] is True and r["lines"] == []
+    assert r["lost"] is True
     assert sarvam.thoughts == []
 
 
