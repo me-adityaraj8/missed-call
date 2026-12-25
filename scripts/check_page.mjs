@@ -14,8 +14,11 @@ const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/M
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const profile = mkdtempSync(join(tmpdir(), "missed-call-"));
-const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--mute-audio", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "--no-first-run", "--mute-audio",
+  // the checks run side by side, and Chrome slows the clocks of pages it thinks nobody is looking at
+  "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "about:blank"], { stdio: "ignore" });
 process.on("exit", () => chrome.kill());
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP", "SIGALRM"]) process.on(signal, () => process.exit(1)); // so Chrome never outlives this
 setTimeout(() => { console.log("gave up after 90 seconds"); process.exit(1); }, 90_000).unref();
 const portFile = join(profile, "DevToolsActivePort");
 while (!existsSync(portFile)) await sleep(50);
@@ -98,7 +101,6 @@ async function openPage({ fake = {}, lang = "en-IN", ringing = "dracula" } = {})
   return {
     send, run, until,
     press: async (label) => { await until(`Boolean(${button(label)})`, `a button called ${label}`); await sleep(600); await run(`${button(label)}.click()`); },
-    where: (label) => run(`(() => { const r = ${button(label)}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`),
     view: () => run("[...document.querySelectorAll('.view')].find((v) => !v.hidden)?.id"),
     state: () => run("document.querySelector('#phone').dataset.state"),
     help: () => run("document.querySelector('#help').offsetHeight > 20 ? document.querySelector('#help').innerText : ''"),
@@ -114,14 +116,17 @@ const CHECKS = {
     const p = await openPage({ fake: { clipMs: 5000 } });
     await p.until("Boolean(document.querySelector('#buttons .yes'))");
     await sleep(600);
-    const [x, y] = await p.where("Answer");
-    for (const n of [1, 2]) {
-      for (const type of ["mousePressed", "mouseReleased"]) await p.send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: n });
-      await sleep(120);
-    }
-    // wherever the finger lands, Hang up must not listen yet
-    await p.run("[...document.querySelectorAll('#buttons button')].find((b) => b.textContent === 'Hang up')?.click()");
-    await sleep(300);
+    // Hang up is tapped the moment it appears, and once more by a tap made then that a busy phone only gets to later
+    await p.run(`new MutationObserver((_, watch) => {
+      const hangUp = [...document.querySelectorAll("#buttons button")].find((b) => b.textContent === "Hang up");
+      if (!hangUp) return;
+      watch.disconnect();
+      const late = new MouseEvent("click", { bubbles: true });
+      hangUp.click();
+      setTimeout(() => { hangUp.dispatchEvent(late); window.tapped = true; }, 800);
+    }).observe(document.querySelector("#buttons"), { childList: true })`);
+    await p.run("[...document.querySelectorAll('#buttons button')].find((b) => b.textContent === 'Answer').click()");
+    await p.until("window.tapped");
     same(await p.view(), "phone", "after a double tap");
     await p.press("Hang up");
     same(await p.view(), "pages", "after hanging up on purpose");
@@ -163,8 +168,7 @@ const CHECKS = {
     await p.until("!document.querySelector('#typing').hidden");
     await p.run("fake.mic = 'works'; fake.micMs = 1500");
     await p.press("Use the microphone");
-    await sleep(900);
-    same(await p.state(), "asking", "while the microphone opens");
+    await p.until("document.querySelector('#phone').dataset.state === 'asking'");
     yes((await p.help()).includes("14416"), "the number went away while the microphone opened");
     return p;
   },

@@ -126,7 +126,7 @@ function showButtons(buttons) {
     }));
   }
   buttons.forEach(([, action], i) => {
-    box.children[i].onclick = () => performance.now() - buttonsSince >= TOO_SOON && action();
+    box.children[i].onclick = (tap) => tap.timeStamp - buttonsSince >= TOO_SOON && action(); // when it was made, not when a busy phone got to it
   });
 }
 
