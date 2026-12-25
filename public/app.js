@@ -213,12 +213,12 @@ function afterCall(book, mode) {
   });
 }
 
-// Shown when the day's live calls are used up: a real call, recorded earlier.
+// Shown when the day's live calls are used up: real replies to a scripted reader.
 async function playSample(book) {
   let stopped = false;
   const finish = () => { stopped = true; showPages(book); };
   const buttons = [["Skip to the pages", finish, "yes"]];
-  const status = "All of today's live calls are taken. This one was recorded earlier.";
+  const status = "All of today's live calls are taken. Here is a sample call instead.";
   const sample = await fetch("/sample/sample.json").then((r) => r.json()).catch(() => ({}));
   if (!sample[book.id])
     return showPhone(book, "quiet", { status: "All of today's live calls are taken.", caption: "You can still read the pages.", buttons });

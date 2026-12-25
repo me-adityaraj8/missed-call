@@ -88,7 +88,7 @@ def test_hearing_and_thinking():
 
     def complete(**request):
         asked["think"] = request
-        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=" TEASE\n<sad>Oh. "))])
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=" <sad>Oh. "))])
 
     s = Sarvam(
         SimpleNamespace(
@@ -99,8 +99,41 @@ def test_hearing_and_thinking():
     )
     assert s.hear(b"sound", "clip.webm") == "Work was busy"
     assert asked["hear"]["file"] == ("clip.webm", b"sound") and asked["hear"]["model"] == "saaras:v4"
-    assert s.think([{"role": "user", "content": "hi"}]) == "TEASE\n<sad>Oh."
-    assert asked["think"]["model"] == "sarvam-105b" and asked["think"]["reasoning_effort"] == "none"
+    assert s.think([{"role": "user", "content": "hi"}]) == "<sad>Oh."
+    assert asked["think"]["model"] == "sarvam-105b-conversations"
+
+
+def busy(times):
+    """A chat service that is over its limit for the first few requests."""
+    left = [times]
+
+    def complete(**request):
+        if left[0]:
+            left[0] -= 1
+            error = RuntimeError()
+            error.status_code = 429
+            raise error
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="Hello"))])
+
+    return SimpleNamespace(chat=SimpleNamespace(completions_v2=complete))
+
+
+def test_a_busy_minute_is_waited_out_once():
+    waits = []
+    assert Sarvam(busy(1), None, wait=waits.append).think([]) == "Hello"
+    assert len(waits) == 1 and waits[0] <= 2
+    with pytest.raises(SarvamDown):
+        Sarvam(busy(2), None, wait=waits.append).think([])
+
+
+def test_other_errors_are_not_waited_out():
+    def broken(**_):
+        raise RuntimeError
+
+    waits = []
+    with pytest.raises(SarvamDown):
+        Sarvam(SimpleNamespace(chat=SimpleNamespace(completions_v2=broken)), None, wait=waits.append).think([])
+    assert waits == []
 
 
 def test_missing_words_are_empty_not_an_error():
@@ -112,3 +145,47 @@ def test_missing_words_are_empty_not_an_error():
         None,
     )
     assert s.hear(b"", "clip.webm") == "" and s.think([]) == ""
+
+
+def test_sorting_asks_the_decision_model():
+    asked = {}
+
+    def create(**request):
+        asked.update(request)
+        odds = {"help": 0.9, "kind": 0.5, "bye": 0.1}
+        return SimpleNamespace(answers={k: SimpleNamespace(noul=v) for k, v in odds.items()})
+
+    s = Sarvam(SimpleNamespace(decisions=SimpleNamespace(create=create)), None)
+    assert s.sort("I give up") == "help"
+    assert asked["model"] == "sarvam-prism" and asked["state"] == "I give up"
+
+
+def sorter(answer):
+    """Prism is down; the chat model gives this answer, or fails too."""
+    tries = []
+
+    def create(**request):
+        tries.append("prism")
+        raise RuntimeError
+
+    def complete(**request):
+        tries.append("chat")
+        if answer is None:
+            raise RuntimeError
+        return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=answer))])
+
+    client = SimpleNamespace(decisions=SimpleNamespace(create=create), chat=SimpleNamespace(completions_v2=complete))
+    return Sarvam(client, None), tries
+
+
+@pytest.mark.parametrize("answer,mode", [("HELP", "help"), (" kind.", "kind"), ("**BYE**", "bye"), ("TEASE", "tease"), ("KIND or HELP", "help")])
+def test_the_chat_model_sorts_when_prism_is_down(answer, mode):
+    sarvam, tries = sorter(answer)
+    assert sarvam.sort("Hello") == mode
+    assert tries == ["prism", "prism", "chat"]
+
+
+@pytest.mark.parametrize("answer", [None, "", "I cannot say"])
+def test_no_verdict_is_a_failure_not_a_joke(answer):
+    with pytest.raises(SarvamDown):
+        sorter(answer)[0].sort("Hello")

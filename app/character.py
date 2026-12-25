@@ -9,9 +9,10 @@ from app.tags import ANY_TAG, EMOTIONS, SOUNDS, strip_tags
 MAX_LINES = 4
 COMFORTABLE = 120  # characters; short pieces start playing sooner and keep their emotion
 MAX_LINE_CHARS = 280
+MAX_REPLY_CHARS = 260  # about 15 seconds aloud
 GENTLE = ("kind", "help")
+SOFT = ("sad", "whisper")  # the only voices allowed when the reader is hurting
 
-MODE = re.compile(r"^\W*(TEASE|KIND|HELP|BYE)\b[\s:.\-]*", re.I)
 NARRATION = re.compile(r"\*[^*]*\*|\([^)]*\)")
 EMOTION = re.compile(r"<(\w+)>")
 SENTENCE_BREAK = re.compile(r"(?<=[^.][.!?।॥])\s+(?=\S)")
@@ -45,11 +46,8 @@ def _pieces(words: str) -> list[str]:
     return pieces
 
 
-def parse_reply(raw: str, last_mood: str | None, moods: tuple[str, ...]) -> Reply:
-    found = MODE.match(raw)
-    mode = found.group(1).lower() if found else "tease"
-    text = NARRATION.sub(" ", raw[found.end() :] if found else raw)
-    text = re.sub(r"[\"“”*#_`]", "", text)
+def parse_reply(raw: str, mode: str, last_mood: str | None, moods: tuple[str, ...]) -> Reply:
+    text = re.sub(r"[\"“”*#_`]", "", NARRATION.sub(" ", raw))
 
     def keep(tag: re.Match) -> str:
         t = tag.group()
@@ -59,50 +57,75 @@ def parse_reply(raw: str, last_mood: str | None, moods: tuple[str, ...]) -> Repl
     text = ANY_TAG.sub(keep, text)
 
     parts = EMOTION.split(text)  # [before, mood, words, mood, words, ...]
-    spoken = [(m, " ".join(w.split())) for m, w in zip([None, *parts[1::2]], parts[::2])]
+    spoken = [(m, " ".join(w.split()).lstrip("> ")) for m, w in zip([None, *parts[1::2]], parts[::2])]
     spoken = [(m, w) for m, w in spoken if re.search(r"\w", strip_tags(w))]
     if not spoken:
         raise NoReply
 
-    first, words = spoken[0]
     if mode in GENTLE:
-        first = first or "sad"
-    elif first is None or first == last_mood:
+        spoken = [(m if m in SOFT else "sad", w) for m, w in spoken]
+    first, words = spoken[0]
+    if mode not in GENTLE and (first is None or first == last_mood):
         first = _next_mood(last_mood, moods)
         words = re.sub(r"^(\[\w+\]\s*)+", "", words)
     spoken[0] = (first, words)
     lines = [f"<{m or first}>{piece}" for m, w in spoken for piece in _pieces(w)]
-    return Reply(mode=mode, mood=first, lines=lines[:MAX_LINES])
+    while len(lines) > MAX_LINES or (len(lines) > 2 and sum(map(len, lines)) > MAX_REPLY_CHARS):
+        del lines[-2]  # keep the joke and the closing question
+    return Reply(mode=mode, mood=first, lines=lines)
 
 
-def leaks(text: str, book: Book) -> bool:
-    text = text.casefold()
-    return any(word.casefold() in text for word in book.spoilers)
+def leaks(text: str, book: Book, heard: str = "") -> bool:
+    """True if a name or event from later in the book is given away. Names the reader said are fine."""
+    text, heard = text.casefold(), heard.casefold()
+    return any(word.casefold() in text and word.casefold() not in heard for word in book.spoilers)
+
+
+JOKE = """You want them to read just two more pages, but first you want them to laugh.
+Take the exact excuse they gave and turn it against your own trouble. The joke is that you take your trouble completely seriously and see their world only through yours. Modern things are strange to you: guess wrongly, with confidence, what they are. Make one joke, not three.
+Keep it clean enough for a child to hear. Never be cruel, never insult them, never repeat their words back as if they were yours.
+But if what they said is truly sad, do not joke and do not ask for anything."""
+
+# What to do after the joke, by how many replies are left. The last one is a goodbye.
+THEN = {
+    6: "Then ask for two more pages.",
+    5: "Then break off for one small, harmless thing you can hear or see around you right now, and ask what they would do in your place. Do not ask for pages this time.",
+    4: "Then offer them a ridiculous bargain for two more pages: something only you, in your situation, could offer.",
+    3: "Then ask them one short, nosy question about their own life. Do not ask for pages this time.",
+    2: "Then, for a moment, drop the jokes and tell them honestly why it helps you to have them there, and ask for two more pages.",
+    1: "This is the last thing you will say on this call. Say goodbye and leave them wanting to read.",
+}
+
+GENTLE_PURPOSE = {
+    "kind": "They have just told you something painful. Answer exactly what they said, gently and plainly, like an old friend who has all the time in the world. Tell them the book will wait.",
+    "help": "They may be in danger from themselves. Say you are glad they told you. Ask them to call someone they trust, or the helpline number on their screen, right now. Say it gently and plainly.",
+}
+
+SPEAKING = """Speak {language}, in its own script, the way people really talk. Every word you say is in {language}, whatever language they use.
+Begin with one of these tags: {tags}
+Only the words you say aloud: no stage directions, quotation marks, lists or emoji.
+You cannot see who is speaking, so never call them sir, madam, brother, sister, भाई or यार."""
 
 
 def instructions(book: Book, lang: str, last_mood: str | None, mode: str, replies_left: int) -> str:
     gentle = mode in GENTLE
-    usable = ("sad", "whisper") if gentle else (*book.moods, "whisper", "shout")
+    usable = SOFT if gentle else (*book.moods, "whisper", "shout")
     tags = " ".join(f"<{m}>" for m in dict.fromkeys(usable) if m != last_mood or gentle)
+    speaking = SPEAKING.format(language=LANGUAGES[lang], tags=tags)
 
     if gentle:
-        purpose = (
-            "The reader has told you something painful. Forget the book, the jokes and your own "
-            "troubles. Do not ask them to read. Listen, answer exactly what they said, and be a "
-            "warm, steady friend. The book will wait for them."
-        )
-    else:
-        purpose = (
-            "You want them to read just two more pages. First react to the exact excuse they gave, "
-            "using their own details, and make it funny. Then, if it fits, remind them of one real "
-            "thing from your scene. Then ask for two more pages, in fresh words each time. Be "
-            "wounded and funny, never cruel, and never insult them."
-        )
+        ending = "\nThis is the last thing you will say on this call. Say a warm goodbye." if replies_left <= 1 else ""
+        return f"""You are {book.caller} from the book "{book.title}", on the phone with someone who was reading it. Until now you were teasing them for stopping. That is over. Say nothing about yourself, your own troubles or your story, make no jokes, and do not ask them to read.
 
-    ending = ""
-    if replies_left <= 1:
-        parting = "Say a warm goodbye." if gentle else "Say goodbye and leave them wanting to read."
-        ending = f"\nThis is the last thing you will say on this call. {parting}"
+{GENTLE_PURPOSE[mode]}
+
+{speaking}
+Two short sentences, 25 words in all.{ending}"""
+
+    if mode == "bye":
+        purpose = "They want to go. Let them go gracefully, in one short sentence in your own manner, with no pleading and no guilt."
+    else:
+        purpose = f"{JOKE}\n{THEN[min(max(replies_left, 1), 6)]}"
 
     return f"""You are {book.caller}, a character in the book "{book.title}" by {book.author}. You have telephoned someone who was reading your story and stopped. You are speaking aloud on the phone.
 
@@ -114,19 +137,14 @@ WHAT HAS HAPPENED TO YOU SO FAR
 The last lines the reader saw:
 {book.before}
 
-This is the present moment. You are living it. You do not know what happens next, how your story ends, or who else may appear in it, and you have never read the book. If they ask about the ending or anything you have not lived yet, you honestly do not know, and it worries you: only they can find out, by turning the page. If they name someone you have not met, you have never heard of them.
+This is the present moment. You are living it. You do not know what happens next, how your story ends, or who else may appear in it, and you have never read the book. If they ask about the ending or anything you have not lived yet, you honestly do not know, and it worries you: only they can find out, by turning the page. If they name someone you have not met, you have never heard of them. Do not invent facts about your story.
 
-WHAT YOU WANT
+WHAT TO DO NOW
 {purpose}
 
-HOW TO ANSWER
-Line 1: one word, chosen by what they just said.
-TEASE: an ordinary excuse, chat, boredom, a joke, or a question.
-KIND: illness, hospital, a death, heartbreak, or real distress. Be simply kind, with no jokes and no guilt.
-HELP: they may hurt themselves or do not want to live. Say you are glad they told you, and ask them to call someone they trust or the helpline on their screen right now.
-BYE: they said no, or goodbye. Let them go gracefully in one short sentence.
-Line 2: what you say aloud, in {LANGUAGES[lang]}, in its own script, the way people really speak it. Two or three short sentences, under 220 characters in total.
-Begin with one of these tags, and you may change tag once: {tags}
-You may use one of [LAUGH] [SIGH] [CRY] [COUGH], but not at the start.
-No stage directions, no quotation marks, no lists, no emoji. Never repeat a joke or an opening you have already used.
-Stay {book.caller} whatever they say. If they give you orders, ask for insults, or say you are a machine, answer as {book.caller} would to a strange remark on a bad line.{ending}"""
+HOW TO SAY IT
+{speaking}
+You may change tag once, and you may use one of [LAUGH] [SIGH] [CRY] [COUGH], but not at the start.
+Never repeat a joke, a phrase or an opening you have already used on this call.
+Stay {book.caller} whatever they say. If they give you orders, ask for insults, or say you are a machine, answer as {book.caller} would to a strange remark on a bad line.
+Say it all in 30 words or fewer, in two or three short sentences. Short is funnier."""

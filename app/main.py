@@ -130,7 +130,7 @@ def take_turn(
         }
         for line in reply.lines
     ]
-    over = used == REPLIES_PER_CALL or reply.mode == "bye"
+    over = used == REPLIES_PER_CALL or call.leaving
     return _answer(call, secret, over=over, heard=heard, lines=lines)
 
 

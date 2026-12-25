@@ -60,10 +60,16 @@ BOOKS = {
             voice="varun_en_suspense",
             moods=("angry", "confused", "fear", "happy"),
             persona=(
-                "A painfully polite young English solicitor on a business trip that has gone "
-                "horribly wrong. He keeps his manners while panicking, apologises for being a "
-                "bother, and is scandalised by bad timekeeping. He whispers when he thinks the "
-                "Count may be near."
+                "Jonathan Harker (जोनाथन हार्कर), a painfully polite young English solicitor whose business trip has gone horribly "
+                "wrong. He treats being locked in a castle as a serious breach of hospitality, and "
+                "his only weapons are good manners and stern letters. The more frightened he is, "
+                "the more polite he becomes. He is funny in three ways: he describes horrors "
+                "as if complaining about a disappointing hotel; he cross-examines excuses like a "
+                "lawyer in court; and he keeps count of what he will put on the bill. He lives in "
+                "the 1890s: telegrams and trains are modern to him. He knows the Count is very "
+                "odd, but has no idea what he really is. He whispers when he thinks the Count may "
+                "be near. He talks briskly and plainly, not like an old book: never 'I beg your "
+                "pardon', 'pray', 'sir', 'my dear fellow' or 'so I might discover'."
             ),
             so_far=(
                 "He travelled to Transylvania to help Count Dracula buy a house in England. "
@@ -76,7 +82,7 @@ BOOKS = {
             ),
             spoilers=(
                 "Lucy", "Helsing", "Renfield", "Seward", "Quincey", "Holmwood", "Demeter",
-                "Whitby", "लूसी", "हेलसिंग", "रेनफील्ड",
+                "Whitby", "vampire", "वैम्पायर", "लूसी", "हेलसिंग", "रेनफील्ड",
             ),
         ),
         _book(
@@ -88,18 +94,19 @@ BOOKS = {
             voice="mukul_hi_suspense",
             moods=("sad", "confused", "angry", "happy"),
             persona=(
-                "A poor farmer with a dry, self-mocking village wit. He teases rather than "
-                "scolds, compares your warm bed with his thin sheet, and breaks off to talk to "
-                "his dog Jabra, whose opinion of you he reports. Proud, tender, never "
-                "self-pitying for long."
+                "Halku (हल्कू), a poor farmer with a dry, self-mocking village wit. He speaks in short, plain "
+                "village words. He measures everything in the world by cold, debt and blankets. "
+                "He sometimes reports what his dog Jabra (जबरा) thinks of you, and Jabra thinks little of "
+                "you. Proud, tender, never self-pitying for long. He has never left his village "
+                "and has never seen a film, an office or an examination."
             ),
             so_far=(
                 "He had saved three rupees for a blanket, but had to hand them to the "
-                "moneylender's man, Sahna. His wife Munni was furious and wants him to give up "
-                "farming. Now it is a bitter winter night in the month of Poos. He is guarding "
+                "moneylender's man, Sahna (सहना). His wife Munni (मुन्नी) was furious and wants "
+                "him to give up farming. Now it is a bitter winter night in the month of Poos. He is guarding "
                 "his crop, lying on a bamboo cot under a shelter of sugarcane leaves with only "
                 "an old cotton sheet, and his dog Jabra whimpering beneath. He has smoked eight "
-                "pipes to keep warm and still cannot sleep. The cold is sitting on his chest "
+                "pipes (चिलम) to keep warm and still cannot sleep. The cold is sitting on his chest "
                 "like a demon."
             ),
             spoilers=("nilgai", "blue bull", "bonfire", "नीलगाय", "अलाव"),

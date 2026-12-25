@@ -11,6 +11,7 @@ AUDIO = {"audio": ("clip", b"x" * 5000, "audio/webm;codecs=opus")}
 class FakeSarvam:
     def __init__(self):
         self.heard, self.replies, self.thoughts, self.spoken, self.files = "Work was busy", [], [], [], []
+        self.modes, self.sorted = [], []
 
     def hear(self, audio, filename):
         self.files.append(filename)
@@ -20,10 +21,17 @@ class FakeSarvam:
 
     def think(self, messages):
         self.thoughts.append(messages)
-        reply = self.replies.pop(0) if self.replies else "TEASE\n<angry>Work? <fear>He is on the stairs."
+        reply = self.replies.pop(0) if self.replies else "<angry>Work? <fear>He is on the stairs."
         if reply is SarvamDown:
             raise SarvamDown
         return reply
+
+    def sort(self, heard):
+        self.sorted.append(heard)
+        mode = self.modes.pop(0) if self.modes else "tease"
+        if mode is SarvamDown:
+            raise SarvamDown
+        return mode
 
     def speak(self, line, lang, voice):
         self.spoken.append((line, lang, voice))
@@ -115,7 +123,7 @@ def test_sarvam_failure_sounds_like_a_bad_line(sarvam, where):
     if where == "hear":
         sarvam.heard = SarvamDown
     else:
-        sarvam.replies = [SarvamDown if where == "think" else "TEASE"] * 2
+        sarvam.replies = [SarvamDown if where == "think" else "..."] * 2
     r = turn(call().json()["state"])
     assert r.status_code == 200 and r.json()["again"] is True
     assert "rror" not in r.text and "Sarvam" not in r.text
@@ -133,13 +141,13 @@ def test_speech_failure_is_quiet(sarvam):
 
 
 def test_spoiler_is_retried(sarvam):
-    sarvam.replies = ["TEASE\n<angry>Ask Van Helsing!", "TEASE\n<angry>Ask whom?"]
+    sarvam.replies = ["<angry>Ask Van Helsing!", "<angry>Ask whom?"]
     r = turn(call().json()["state"]).json()
     assert [l["caption"] for l in r["lines"]] == ["Ask whom?"]
 
 
 def test_two_spoilers_become_a_bad_line(sarvam):
-    sarvam.replies = ["TEASE\n<angry>Ask Van Helsing!", "TEASE\n<angry>Or Lucy!"]
+    sarvam.replies = ["<angry>Ask Van Helsing!", "<angry>Or Lucy!"]
     r = turn(call().json()["state"])
     assert r.json()["again"] is True and "Lucy" not in r.text
 
@@ -170,24 +178,62 @@ def test_silence_cannot_be_repeated_for_ever(sarvam):
 
 
 def test_goodbye_ends_the_call(sarvam):
-    sarvam.replies = ["BYE\n<happy>Go well."]
+    sarvam.modes, sarvam.replies = ["bye"], ["<happy>Go well."]
     r = turn(call().json()["state"]).json()
     assert r["over"] is True and r["mode"] == "bye"
+    assert [l["caption"] for l in r["lines"]] == ["Go well."]
 
 
-def test_kind_mode_sticks(sarvam):
-    sarvam.replies = ["KIND\n<sad>I am so sorry.", "TEASE\n<happy>Two pages?"]
+def test_every_message_is_sorted(sarvam):
+    turn(call().json()["state"], text="My father died")
+    assert sarvam.sorted == ["My father died"]
+
+
+def test_painful_news_gets_a_reply_written_for_it(sarvam):
+    sarvam.modes, sarvam.replies = ["kind"], ["<sad>I am so sorry."]
     r = turn(call().json()["state"]).json()
-    assert r["mode"] == "kind"
-    r = turn(r["state"]).json()
-    assert r["mode"] == "kind"
+    assert r["mode"] == "kind" and [l["caption"] for l in r["lines"]] == ["I am so sorry."]
     assert "two more pages" not in sarvam.thoughts[-1][0]["content"]
 
 
+def test_kind_mode_sticks(sarvam):
+    sarvam.modes = ["kind", "tease", "bye"]
+    state = call().json()["state"]
+    for over in (False, False, True):
+        r = turn(state).json()
+        state = r["state"]
+        assert r["mode"] == "kind" and r["over"] is over
+        assert "two more pages" not in sarvam.thoughts[-1][0]["content"]
+
+
 def test_help_is_never_downgraded(sarvam):
-    sarvam.replies = ["HELP\n<sad>I am glad you told me.", "KIND\n<sad>Stay with me."]
+    sarvam.modes = ["kind", "help", "kind"]
+    state, seen = call().json()["state"], []
+    for _ in range(3):
+        r = turn(state).json()
+        state = r["state"]
+        seen.append(r["mode"])
+    assert seen == ["kind", "help", "help"]
+
+
+def test_help_is_shown_even_if_the_reply_fails(sarvam):
+    sarvam.modes, sarvam.replies = ["help"], [SarvamDown] * 4
     r = turn(call().json()["state"]).json()
-    assert turn(r["state"]).json()["mode"] == "help"
+    assert r["mode"] == "help" and r["again"] is True
+
+
+def test_never_jokes_without_knowing_how_serious_it_is(sarvam):
+    sarvam.modes = [SarvamDown]
+    r = turn(call().json()["state"], text="I don't want to live").json()
+    assert r["again"] is True and r["lines"] == []
+    assert sarvam.thoughts == []
+
+
+def test_a_gentle_call_goes_on_gently_if_sorting_fails(sarvam):
+    sarvam.modes = ["kind", SarvamDown]
+    state = turn(call().json()["state"]).json()["state"]
+    r = turn(state).json()
+    assert r["mode"] == "kind" and r["lines"]
 
 
 def test_a_visitor_gets_eight_calls_a_day(sarvam):

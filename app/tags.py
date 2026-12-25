@@ -6,7 +6,7 @@ EMOTIONS = {"happy", "sad", "angry", "fear", "confused", "whisper", "shout"}
 SOUNDS = {"LAUGH", "CRY", "SIGH", "COUGH"}
 MAX_CHARS = 480
 
-ANY_TAG = re.compile(r"</?\w+>|\[\w+\]")
+ANY_TAG = re.compile(r"</?\w+>|\[/?\w+\]")
 
 
 def strip_tags(text: str) -> str:

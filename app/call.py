@@ -21,12 +21,13 @@ class Call:
     id: str = field(default_factory=lambda: secrets.token_urlsafe(9))
     mode: str = "tease"
     mood: str | None = None
+    leaving: bool = False
     silences: int = 0
     said: list[list[str]] = field(default_factory=list)  # [reader, caller] pairs
 
     def messages(self, heard: str, replies_left: int) -> list[dict]:
         opening = strip_tags(" ".join(LINES[self.book][self.lang]["opening"]))
-        talk = [("user", "Hello?"), ("assistant", f"TEASE\n{opening}")]
+        talk = [("user", "Hello?"), ("assistant", opening)]
         for reader, caller in self.said:
             talk += [("user", reader), ("assistant", caller)]
         talk.append(("user", heard))
@@ -35,25 +36,29 @@ class Call:
 
     def reply(self, sarvam: Sarvam, heard: str, replies_left: int) -> Reply | None:
         """None means nothing good came back, and the caller should blame the line."""
-        book, messages = BOOKS[self.book], self.messages(heard, replies_left)
-        for _ in range(2):
-            try:
-                reply = parse_reply(sarvam.think(messages), self.mood, book.moods)
-            except NoReply:
-                continue
-            except SarvamDown:
-                return None
-            if not leaks(" ".join(reply.lines), book):
-                self._remember(heard, reply)
-                return reply
-        return None
+        try:
+            said = sarvam.sort(heard)
+        except SarvamDown:
+            if self.mode not in GENTLE:
+                return None  # never joke without knowing how serious it is
+            said = self.mode
+        self.leaving = said == "bye"
+        # once things are serious they stay serious
+        if said == "help" or self.mode not in GENTLE:
+            self.mode = said
+        reply = self._attempt(sarvam, heard, replies_left) or self._attempt(sarvam, heard, replies_left)
+        if reply:
+            self.mood, self.silences = reply.mood, 0
+            self.said.append([heard, strip_tags(" ".join(reply.lines))])
+        return reply
 
-    def _remember(self, heard: str, reply: Reply) -> None:
-        if self.mode not in GENTLE or reply.mode == "help":
-            self.mode = reply.mode
-        self.mood, self.silences = reply.mood, 0
-        words = strip_tags(" ".join(reply.lines))
-        self.said.append([heard, f"{reply.mode.upper()}\n{words}"])
+    def _attempt(self, sarvam: Sarvam, heard: str, replies_left: int) -> Reply | None:
+        book = BOOKS[self.book]
+        try:
+            reply = parse_reply(sarvam.think(self.messages(heard, replies_left)), self.mode, self.mood, book.moods)
+        except (NoReply, SarvamDown):
+            return None
+        return None if leaks(" ".join(reply.lines), book, heard) else reply
 
     def asdict(self) -> dict:
         return asdict(self)
