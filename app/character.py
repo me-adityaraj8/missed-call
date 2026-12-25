@@ -101,7 +101,8 @@ def instructions(book: Book, lang: str, last_mood: str | None, mode: str, replie
 
     ending = ""
     if replies_left <= 1:
-        ending = "\nThis is the last thing you will say on this call. Say goodbye and leave them wanting to read."
+        parting = "Say a warm goodbye." if gentle else "Say goodbye and leave them wanting to read."
+        ending = f"\nThis is the last thing you will say on this call. {parting}"
 
     return f"""You are {book.caller}, a character in the book "{book.title}" by {book.author}. You have telephoned someone who was reading your story and stopped. You are speaking aloud on the phone.
 

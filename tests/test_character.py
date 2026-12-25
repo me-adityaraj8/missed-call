@@ -101,3 +101,8 @@ def test_last_reply_says_goodbye():
     book = BOOKS["dracula"]
     assert "last thing" in instructions(book, "en-IN", None, "tease", 1)
     assert "last thing" not in instructions(book, "en-IN", None, "tease", 2)
+
+
+def test_a_gentle_goodbye_does_not_sell_the_book():
+    t = instructions(BOOKS["dracula"], "en-IN", "sad", "kind", 1)
+    assert "last thing" in t and "wanting to read" not in t
