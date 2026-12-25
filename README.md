@@ -6,6 +6,8 @@ Jonathan Harker is still locked in Dracula's castle, exactly where you left him 
 
 **Try it: https://missed-call-taupe.vercel.app** (tap "Skip nine days", then answer)
 
+**Watch it:** [two-minute demo](docs/demo.mp4)
+
 ![Jonathan Harker calling from a locked castle](docs/images/ringing.png)
 
 Built for the Sarvam Year-End Hackathon, Read More Books track.
