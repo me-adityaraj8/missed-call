@@ -1,0 +1,4 @@
+fastapi==0.168.5
+python-multipart==0.0.37
+httpx==0.29.0
+sarvamai==0.1.54a1
