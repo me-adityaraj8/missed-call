@@ -5,9 +5,12 @@ const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+A
 const voice = typeof Audio === "undefined" ? null : new Audio();
 let bell, bellTimer, settle;
 
+export function context() {
+  return (bell ??= new (window.AudioContext || window.webkitAudioContext)());
+}
+
 export function unlock() {
-  bell ??= new (window.AudioContext || window.webkitAudioContext)();
-  bell.resume();
+  context().resume();
   if (voice.paused) {
     voice.src = SILENCE;
     voice.play().catch(() => {});

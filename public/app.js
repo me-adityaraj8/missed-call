@@ -1,4 +1,7 @@
+import { createCall } from "./call.js";
 import { daysSince, load, ringing, skipNineDays, today } from "./place.js";
+import * as recorder from "./recorder.js";
+import { createListener } from "./silence.js";
 import * as sound from "./sound.js";
 
 const $ = (id) => document.getElementById(id);
@@ -46,6 +49,7 @@ const ago = (days) => (days === 0 ? "Last read today" : days === 1 ? "Last read 
 
 function showShelf() {
   sound.stopAll();
+  current = null;
   $("covers").replaceChildren(...books.map((book) => {
     const { title, author, stopped } = COVERS[book.id];
     const li = document.createElement("li");
@@ -82,15 +86,24 @@ async function skip(book, li) {
   showRinging(book);
 }
 
-function showPhone(book, state, { status, caption = "", buttons = [] }) {
+// Draws the phone. Everything not mentioned is cleared or hidden.
+function showPhone(book, state, { status, caption = "", heard = "", mode, typing, buttons = [], change }) {
   const phone = $("phone");
+  const isNew = phone.hidden;
   phone.dataset.book = book.id;
   phone.dataset.state = state;
+  phone.style.setProperty("--level", 0);
   $("scene-use").setAttribute("href", `#scene-${book.id}`);
   $("status").textContent = status;
   $("caller").textContent = book.caller;
   $("place").textContent = state === "ringing" ? book.place : "";
-  $("caption").textContent = caption;
+  $("heard").textContent = heard && `You: ${heard}`;
+  if ($("caption").textContent !== caption) $("caption").textContent = caption;
+  $("help").hidden = mode !== "help";
+  $("typing").hidden = !typing;
+  $("typing").onsubmit = (e) => { e.preventDefault(); typing?.(); };
+  $("switch").hidden = !change;
+  if (change) [$("switch").textContent, $("switch").onclick] = change;
   $("buttons").replaceChildren(...buttons.map(([label, action, look]) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -99,7 +112,7 @@ function showPhone(book, state, { status, caption = "", buttons = [] }) {
     b.onclick = action;
     return b;
   }));
-  showView("phone");
+  if (isNew) showView("phone");
 }
 
 function showRinging(book) {
@@ -110,16 +123,113 @@ function showRinging(book) {
   });
 }
 
-async function answer(book) {
+const post = async (url, body, how = {}) => {
+  const answer = await fetch(url, { method: "POST", body, signal: AbortSignal.timeout(20_000), ...how });
+  if (!answer.ok) throw new Error(answer.status);
+  return answer;
+};
+const asJson = (data) => [JSON.stringify(data), { headers: { "Content-Type": "application/json" } }];
+
+const api = (book) => ({
+  begin: () => post("/api/calls", ...asJson({ book: book.id, lang: $("lang").value })).then((r) => r.json()),
+  turn(state, { audio, text }) {
+    const form = new FormData();
+    form.append("state", state);
+    if (audio) form.append("audio", audio, "clip");
+    else form.append("text", text);
+    return post("/api/turns", form).then((r) => r.json());
+  },
+  speech: (speech) => post("/api/speech", ...asJson({ speech })).then((r) => r.blob()).then((b) => URL.createObjectURL(b)),
+});
+
+let current; // the call in progress
+
+function answer(book) {
   sound.unlock();
-  const opening = line(book, "opening");
-  showPhone(book, "speaking", {
-    status: "On the call",
-    caption: opening.text,
-    buttons: [["Hang up", () => sound.stopAll(), "no"]],
+  const name = book.caller.split(" ")[0];
+  let last = "";
+  const hangUp = ["Hang up", () => call.hangUp(), "no"];
+  const screens = {
+    speaking: ({ caption, heard }) => ({ status: "On the call", caption: (last = caption), heard, buttons: [hangUp] }),
+    listening: ({ note }) => ({
+      status: note ?? "Your turn. Speak now.", caption: last,
+      buttons: [hangUp, ["Done talking", () => call.doneTalking(), "yes"]],
+      change: ["Type instead", () => call.typeInstead()],
+    }),
+    thinking: ({ heard }) => ({ status: `${name} is thinking…`, caption: "", heard, buttons: [hangUp] }),
+    typing: ({ note, noMicrophone }) => {
+      const send = () => {
+        const words = $("words").value.trim();
+        if (!words) return $("words").focus();
+        $("words").value = "";
+        call.sendText(words);
+      };
+      return {
+        status: note ?? (noMicrophone ? "The microphone is off. Type your answer." : "Your turn."), caption: last,
+        typing: send, buttons: [hangUp, ["Send", send, "yes"]],
+        change: ["Use the microphone", () => call.speakInstead()],
+      };
+    },
+  };
+  const show = (state, details) => {
+    if (state === "sample") return playSample(book);
+    if (state === "ended") return afterCall(book, details.mode);
+    showPhone(book, state, { mode: details.mode, ...screens[state](details) });
+    if (state === "typing") $("words").focus();
+  };
+  const call = createCall({
+    api: api(book),
+    recorder: {
+      ...recorder,
+      async start(onLevel) {
+        // the browser may be asking for permission: say so, and offer typing meanwhile
+        const asking = setTimeout(() => show("listening", { note: "Allow the microphone to answer." }), 700);
+        try {
+          await recorder.start((level, ms) => {
+            $("phone").style.setProperty("--level", Math.min(1, level * 6));
+            onLevel(level, ms);
+          });
+        } finally {
+          clearTimeout(asking);
+        }
+      },
+    },
+    sound, show, wait,
+    listener: () => createListener(),
+    lines: Object.fromEntries(["opening", "again", "bye"].map((kind) => [kind, line(book, kind)])),
   });
-  await sound.play(opening.url);
-  showPages(book);
+  current = call;
+  call.start();
+}
+
+addEventListener("pagehide", () => current?.hangUp());
+
+function afterCall(book, mode) {
+  current = null;
+  if (mode !== "kind" && mode !== "help") return showPages(book);
+  showPhone(book, "quiet", {
+    status: "Call ended", caption: "The book will wait.", mode,
+    buttons: [["Back to the shelf", showShelf, "yes"], ["Open the pages", () => showPages(book)]],
+  });
+}
+
+// Shown when the day's live calls are used up: a real call, recorded earlier.
+async function playSample(book) {
+  let stopped = false;
+  const finish = () => { stopped = true; showPages(book); };
+  const buttons = [["Skip to the pages", finish, "yes"]];
+  const status = "All of today's live calls are taken. This one was recorded earlier.";
+  const sample = await fetch("/sample/sample.json").then((r) => r.json()).catch(() => ({}));
+  if (!sample[book.id])
+    return showPhone(book, "quiet", { status: "All of today's live calls are taken.", caption: "You can still read the pages.", buttons });
+  let heard = "";
+  for (const { who, text, url } of sample[book.id]) {
+    if (stopped) return;
+    if (who === "reader") heard = text;
+    showPhone(book, "sample", { status, heard, caption: who === "reader" ? "" : text, buttons });
+    if (!(await sound.play(url)) && !stopped) await wait(700 + text.length * 55);
+  }
+  if (!stopped) finish();
 }
 
 async function voicemail(book) {
