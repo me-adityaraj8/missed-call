@@ -6,14 +6,15 @@ from dataclasses import dataclass
 from app.books import LANGUAGES, Book
 from app.tags import ANY_TAG, EMOTIONS, SOUNDS, strip_tags
 
-MAX_LINES = 3
-MAX_LINE_CHARS = 300
+MAX_LINES = 4
+COMFORTABLE = 120  # characters; short pieces start playing sooner and keep their emotion
+MAX_LINE_CHARS = 280
 GENTLE = ("kind", "help")
 
 MODE = re.compile(r"^\W*(TEASE|KIND|HELP|BYE)\b[\s:.\-]*", re.I)
 NARRATION = re.compile(r"\*[^*]*\*|\([^)]*\)")
 EMOTION = re.compile(r"<(\w+)>")
-SENTENCE_END = re.compile(r"[.!?।॥…]")
+SENTENCE_BREAK = re.compile(r"(?<=[^.][.!?।॥])\s+(?=\S)")
 
 
 class NoReply(Exception):
@@ -31,12 +32,17 @@ def _next_mood(last: str | None, moods: tuple[str, ...]) -> str:
     return moods[(moods.index(last) + 1) % len(moods)] if last in moods else moods[0]
 
 
-def _cut(line: str) -> str:
-    if len(line) <= MAX_LINE_CHARS:
-        return line
-    head = line[:MAX_LINE_CHARS]
-    ends = [m.end() for m in SENTENCE_END.finditer(head)]
-    return head[: ends[-1]] if ends else head.rsplit(" ", 1)[0]
+def _pieces(words: str) -> list[str]:
+    """Packs whole sentences into pieces of a comfortable length."""
+    pieces: list[str] = []
+    for sentence in SENTENCE_BREAK.split(words):
+        if len(sentence) > MAX_LINE_CHARS:
+            sentence = sentence[:MAX_LINE_CHARS].rsplit(" ", 1)[0]
+        if pieces and len(pieces[-1]) + 1 + len(sentence) <= COMFORTABLE:
+            pieces[-1] += " " + sentence
+        else:
+            pieces.append(sentence)
+    return pieces
 
 
 def parse_reply(raw: str, last_mood: str | None, moods: tuple[str, ...]) -> Reply:
@@ -54,7 +60,7 @@ def parse_reply(raw: str, last_mood: str | None, moods: tuple[str, ...]) -> Repl
 
     parts = EMOTION.split(text)  # [before, mood, words, mood, words, ...]
     spoken = [(m, " ".join(w.split())) for m, w in zip([None, *parts[1::2]], parts[::2])]
-    spoken = [(m, w) for m, w in spoken if re.search(r"\w", strip_tags(w))][:MAX_LINES]
+    spoken = [(m, w) for m, w in spoken if re.search(r"\w", strip_tags(w))]
     if not spoken:
         raise NoReply
 
@@ -65,8 +71,8 @@ def parse_reply(raw: str, last_mood: str | None, moods: tuple[str, ...]) -> Repl
         first = _next_mood(last_mood, moods)
         words = re.sub(r"^(\[\w+\]\s*)+", "", words)
     spoken[0] = (first, words)
-    lines = [_cut(f"<{m or first}>{w}") for m, w in spoken]
-    return Reply(mode=mode, mood=first, lines=lines)
+    lines = [f"<{m or first}>{piece}" for m, w in spoken for piece in _pieces(w)]
+    return Reply(mode=mode, mood=first, lines=lines[:MAX_LINES])
 
 
 def leaks(text: str, book: Book) -> bool:

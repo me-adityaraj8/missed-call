@@ -53,16 +53,27 @@ def test_nothing_to_say(bad):
         parse_reply(bad, None, MOODS)
 
 
-def test_long_replies_are_cut_at_a_sentence():
+def test_long_replies_are_spoken_a_sentence_or_two_at_a_time():
     r = parse_reply("TEASE\n<angry>" + "This is a sentence. " * 40, None, MOODS)
-    assert len(r.lines) == 1 and len(r.lines[0]) <= 300 and r.lines[0].endswith("sentence.")
+    assert 1 < len(r.lines) <= 4
+    assert all(l.startswith("<angry>This") and l.endswith("sentence.") and len(l) <= 130 for l in r.lines)
     hindi = parse_reply("TEASE\n<sad>" + "यह एक वाक्य है। " * 40, None, MOODS)
-    assert len(hindi.lines[0]) <= 300 and hindi.lines[0].endswith("है।")
+    assert all(l.startswith("<sad>यह") and l.endswith("है।") and len(l) <= 130 for l in hindi.lines)
 
 
-def test_at_most_three_lines():
-    r = parse_reply("TEASE\n<angry>One. <fear>Two. <happy>Three. <sad>Four.", None, MOODS)
-    assert len(r.lines) == 3
+def test_one_endless_sentence_is_cut():
+    r = parse_reply("TEASE\n<angry>" + "and then " * 100, None, MOODS)
+    assert len(r.lines) == 1 and len(r.lines[0]) <= 300 and r.lines[0].endswith("then")
+
+
+def test_a_pause_does_not_split_a_sentence():
+    r = parse_reply("TEASE\n<sad>You simply... closed the book. " + "I waited here for you all night long. " * 3, None, MOODS)
+    assert r.lines[0].startswith("<sad>You simply... closed the book.")
+
+
+def test_at_most_four_lines():
+    r = parse_reply("TEASE\n<angry>One. <fear>Two. <happy>Three. <sad>Four. <angry>Five.", None, MOODS)
+    assert len(r.lines) == 4
 
 
 def test_leaks():
