@@ -1,0 +1,12 @@
+.env
+.env.*
+.venv
+.superpowers
+.claude
+.git
+docs
+tests
+scripts
+__pycache__
+*.wav
+hello_*.py
