@@ -10,3 +10,4 @@ scripts
 __pycache__
 *.wav
 hello_*.py
+.impeccable
